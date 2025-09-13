@@ -2400,11 +2400,11 @@ export default function PlanYourVisit() {
   const navigate = useNavigate();
 
   const handleCreateFlow = () => {
-    navigate(createPageUrl('FlowBuilder/new'));
+    navigate('/FlowBuilder');
   };
 
   const handleEditFlow = (flowId) => {
-    navigate(createPageUrl(`FlowBuilder/${flowId}`));
+    navigate(`/FlowBuilder?id=${flowId}`);
   };
 
   const handleCreateQR = () => {
