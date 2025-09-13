@@ -321,10 +321,10 @@ const publicPages = [
 
 const AppContext = React.createContext(null);
 
-export const useAppContext = () => useContext(AppContext);
+const useAppContext = () => useContext(AppContext);
 
 
-export default function Layout({ children, currentPageName }) {
+function Layout({ children, currentPageName }) {
   const [user, setUser] = useState(null);
   const [client, setClient] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -817,7 +817,10 @@ export default function Layout({ children, currentPageName }) {
       </AppContext.Provider>
       </ChatbotProvider>
       <Toaster />
-    </SidebarProvider>);
-
+    </SidebarProvider>
+  );
 }
+
+export default Layout;
+export { useAppContext };
 
