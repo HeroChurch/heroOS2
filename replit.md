@@ -39,6 +39,15 @@ A comprehensive React-based church management system built with Vite, featuring 
 - **✅ UI Improvements**: Fixed agent title display bug and added proper close button to Bible plan dialog
 - **Technical details**: Uses agentSDK.invoke() with church-specific prompts, includes demo transcription capabilities for development/testing
 
+### Website Embeds & Widgets Implementation  
+- **✅ Announcement Bar**: Fixed embed code generation with proper client ID validation and demo fallbacks
+- **✅ Connection Button**: Enhanced PublicConnectionWidget with robust error handling and demo data support
+- **✅ InfoCards**: Added embeddable functionality with iframe-based embed codes, client ID scoping, and publication status validation
+- **✅ Church Calendar**: Fixed widget loading with proper embed code generation and live preview functionality
+- **✅ Website Analyzer**: Resolved analysis functionality with improved error handling
+- **✅ Security**: Implemented client ID validation across all embed components to prevent cross-tenant data exposure
+- **Technical approach**: Consistent iframe-based embed patterns with proper error handling, demo fallbacks for development, and published content validation
+
 ## Tech Stack
 - **Frontend**: React 18 + Vite 6
 - **UI Framework**: Radix UI + Tailwind CSS + Shadcn/ui

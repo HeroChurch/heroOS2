@@ -186,7 +186,7 @@ export default function InfoCardsPage() {
     };
 
     const getEmbedCode = (card) => {
-        const embedUrl = `${window.location.origin}/PublicInfoCardEmbed?slug=${card.slug}`;
+        const embedUrl = `${window.location.origin}/PublicInfoCardEmbed?slug=${card.slug}&client_id=${user?.client_id || 'demo_client_123'}`;
         return `<iframe src="${embedUrl}" style="border:0; width:100%; max-width:400px; height:500px;" allowtransparency="true"></iframe>`;
     };
 
