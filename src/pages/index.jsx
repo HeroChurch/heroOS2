@@ -236,7 +236,7 @@ import ConnectionButtonSettings from "./ConnectionButtonSettings";
 
 import ChatbotTraining from "./ChatbotTraining";
 
-import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation, Navigate } from 'react-router-dom';
 
 const PAGES = {
     
@@ -676,6 +676,8 @@ function PagesContent() {
                 <Route path="/ChatbotHost" element={<ChatbotHost />} />
                 
                 <Route path="/PublicPlanYourVisit" element={<PublicPlanYourVisit />} />
+                
+                <Route path="/planyourvisit" element={<Navigate to={`/PublicPlanYourVisit${location.search}`} replace />} />
                 
                 <Route path="/SMSCampaigns" element={<SMSCampaigns />} />
                 
