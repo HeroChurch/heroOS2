@@ -69,7 +69,27 @@ export default function AIStudioPage() {
                     <TabsTrigger value="training">Knowledge Base</TabsTrigger>
                 </TabsList>
                 <TabsContent value="agents" className="mt-6">
-                    <AgentList agents={agents} />
+                    <AgentList 
+                        agents={agents} 
+                        onSelectAgent={(agent) => console.log('Selected agent:', agent)}
+                        favorites={[]}
+                        onToggleFavorite={(agentName) => console.log('Toggle favorite:', agentName)}
+                        enabledAgents={client?.ai_settings?.enabled_agents || []}
+                        onToggleAgent={(agentName, enabled) => {
+                            console.log('Toggle agent:', agentName, enabled);
+                            // In a real app, this would update the client settings
+                            setClient(prev => ({
+                                ...prev,
+                                ai_settings: {
+                                    ...prev.ai_settings,
+                                    enabled_agents: enabled 
+                                        ? [...(prev.ai_settings.enabled_agents || []), agentName]
+                                        : (prev.ai_settings.enabled_agents || []).filter(name => name !== agentName)
+                                }
+                            }));
+                        }}
+                        userRole="church_admin"
+                    />
                 </TabsContent>
                 <TabsContent value="training" className="mt-6">
                     <BotTrainingForm client={client} />
