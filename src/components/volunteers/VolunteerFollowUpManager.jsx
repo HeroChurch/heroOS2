@@ -36,6 +36,7 @@ export default function VolunteerFollowUpManager({ client }) {
     email_template: '',
     send_sms: false,
     sms_template: '',
+    selected_tags: [],
     is_active: true
   });
 
@@ -86,6 +87,7 @@ export default function VolunteerFollowUpManager({ client }) {
       email_template: '',
       send_sms: false,
       sms_template: '',
+      selected_tags: [],
       is_active: true
     });
   };
@@ -100,6 +102,7 @@ export default function VolunteerFollowUpManager({ client }) {
       email_template: template.email_template,
       send_sms: template.send_sms || false,
       sms_template: template.sms_template || '',
+      selected_tags: template.selected_tags || [],
       is_active: template.is_active ?? true
     });
     setShowTemplateForm(true);
@@ -122,7 +125,9 @@ export default function VolunteerFollowUpManager({ client }) {
     { value: 'background_check_cleared', label: 'Background Check Cleared' },
     { value: 'training_completed', label: 'Training Completed' },
     { value: 'approved', label: 'Volunteer Approved' },
-    { value: 'days_after_application', label: 'X Days After Application' }
+    { value: 'days_after_application', label: 'X Days After Application' },
+    { value: 'visitor_checked_in', label: 'Visitor Checked in / Added to Database' },
+    { value: 'tag_selected', label: 'Tag: Select Tags' }
   ];
 
   if (!client) {
@@ -209,6 +214,37 @@ export default function VolunteerFollowUpManager({ client }) {
                     min="0"
                     placeholder="7"
                   />
+                </div>
+              )}
+
+              {formData.trigger === 'tag_selected' && (
+                <div className="space-y-2">
+                  <Label>Select Tags</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {['First Time Visitor', 'Young Family', 'Singles', 'Seniors', 'Small Group Interest', 'Volunteer Interest'].map((tag) => (
+                      <label key={tag} className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          checked={formData.selected_tags.includes(tag)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setFormData(prev => ({
+                                ...prev,
+                                selected_tags: [...prev.selected_tags, tag]
+                              }));
+                            } else {
+                              setFormData(prev => ({
+                                ...prev,
+                                selected_tags: prev.selected_tags.filter(t => t !== tag)
+                              }));
+                            }
+                          }}
+                          className="form-checkbox"
+                        />
+                        <span className="text-sm">{tag}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
               )}
 

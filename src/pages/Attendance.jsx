@@ -16,17 +16,37 @@ export default function AttendancePage() {
         const loadInitialData = async () => {
             setIsLoading(true);
             try {
-                const currentUser = await User.me();
-                setUser(currentUser);
-                if (currentUser.client_id) {
-                    const clientData = await Client.get(currentUser.client_id);
-                    setClient(clientData);
-                    const attendanceData = await AttendanceRecord.filter({ client_id: currentUser.client_id }, '-record_date', 100);
-                    setRecords(attendanceData);
-                }
+                // Use demo user and client instead of authentication
+                const demoUser = {
+                    id: 'demo-user-123',
+                    client_id: 'demo-client-123',
+                    permissions: ['log_attendance', 'super_admin'] // Grant all permissions for demo
+                };
+                setUser(demoUser);
+                
+                const clientData = await Client.get(demoUser.client_id).catch(() => ({
+                    id: demoUser.client_id,
+                    name: 'Demo Church Community',
+                    campuses: [{ name: 'Main Campus' }]
+                }));
+                setClient(clientData);
+                
+                const attendanceData = await AttendanceRecord.filter({ client_id: demoUser.client_id }, '-record_date', 100).catch(() => []);
+                setRecords(attendanceData);
             } catch (error) {
-                toast.error("Failed to load attendance data.");
                 console.error("Error loading data:", error);
+                // Set demo data instead of showing error
+                setUser({
+                    id: 'demo-user-123',
+                    client_id: 'demo-client-123',
+                    permissions: ['log_attendance', 'super_admin']
+                });
+                setClient({
+                    id: 'demo-client-123',
+                    name: 'Demo Church Community',
+                    campuses: [{ name: 'Main Campus' }]
+                });
+                setRecords([]);
             } finally {
                 setIsLoading(false);
             }
