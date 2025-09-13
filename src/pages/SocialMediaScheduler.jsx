@@ -47,28 +47,72 @@ export default function SocialMediaScheduler() { // Renamed from SocialMediaSche
     const loadData = useCallback(async () => { // Wrapped in useCallback
         setIsLoading(true);
         try {
-            const user = await User.me();
-            if (!user.client_id) {
-                 setIsLoading(false);
-                 return;
-            }
-            if (user.client_id) {
-                const [clientData, postsData, accountsData, templatesData, blackoutData] = await Promise.all([
-                    Client.get(user.client_id),
-                    SocialMediaPost.filter({ client_id: user.client_id }, '-scheduled_time'), // Filtered by client_id and ordered
-                    SocialMediaAccount.filter({ client_id: user.client_id, is_active: true }), // Filtered by client_id
-                    SocialMediaTemplate.filter({ client_id: user.client_id, is_active: true }), // Filtered by client_id
-                    SocialMediaBlackoutDate.filter({ client_id: user.client_id }) // New fetch
-                ]);
-                setClient(clientData);
-                setPosts(postsData);
-                setAccounts(accountsData);
-                setTemplates(templatesData);
-                setBlackoutDates(blackoutData); // Set blackout dates
-            }
+            // Use demo data without authentication requirements
+            const demoClient = {
+                id: 'demo-client',
+                name: 'Demo Church Community',
+                church_name: 'Demo Church Community'
+            };
+            setClient(demoClient);
+
+            // Set demo posts
+            const demoPosts = [
+                { 
+                    id: 'post1', 
+                    content: 'Join us this Sunday for worship at 10 AM! Come as you are and experience God\'s love.', 
+                    platform: 'facebook', 
+                    scheduled_time: new Date(Date.now() + 86400000).toISOString(), 
+                    status: 'scheduled',
+                    social_media_account_id: 'acc1'
+                },
+                { 
+                    id: 'post2', 
+                    content: 'Prayer meeting tonight at 7 PM in the fellowship hall. All are welcome!', 
+                    platform: 'instagram', 
+                    scheduled_time: new Date(Date.now() + 3600000).toISOString(), 
+                    status: 'scheduled',
+                    social_media_account_id: 'acc2'
+                }
+            ];
+            setPosts(demoPosts);
+
+            // Set demo accounts
+            const demoAccounts = [
+                { id: 'acc1', platform: 'facebook', account_name: 'Demo Church Facebook', is_connected: true, is_active: true },
+                { id: 'acc2', platform: 'instagram', account_name: 'Demo Church Instagram', is_connected: true, is_active: true }
+            ];
+            setAccounts(demoAccounts);
+
+            // Set demo templates
+            const demoTemplates = [
+                { 
+                    id: 'temp1', 
+                    name: 'Sunday Service', 
+                    content_template: 'Join us this Sunday at {time} for {service_type}!', 
+                    category: 'worship',
+                    is_active: true
+                },
+                { 
+                    id: 'temp2', 
+                    name: 'Prayer Request', 
+                    content_template: 'Submit your prayer requests at {link}', 
+                    category: 'prayer',
+                    is_active: true
+                }
+            ];
+            setTemplates(demoTemplates);
+
+            // Set empty blackout dates
+            setBlackoutDates([]);
+
         } catch (error) {
-            toast.error('Failed to load social media data.');
-            console.error(error);
+            console.error("Error loading social media data:", error);
+            // Set empty data on error
+            setPosts([]);
+            setAccounts([]);
+            setTemplates([]);
+            setBlackoutDates([]);
+            setClient(null);
         } finally {
             setIsLoading(false);
         }
