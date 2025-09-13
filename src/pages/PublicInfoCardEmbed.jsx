@@ -15,12 +15,19 @@ export default function PublicInfoCardEmbed() {
             try {
                 const params = new URLSearchParams(window.location.search);
                 const slug = params.get('slug');
+                const clientId = params.get('client_id');
+                
                 if (!slug) {
                     setError("Info card not specified.");
                     return;
                 }
+                
+                if (!clientId) {
+                    setError("Client ID is required.");
+                    return;
+                }
 
-                const cards = await InfoCard.filter({ slug }).catch(() => [{
+                const cards = await InfoCard.filter({ slug, client_id: clientId }).catch(() => [{
                     id: "info_card_demo",
                     title: "Welcome to Demo Church",
                     slug: "welcome",
@@ -36,7 +43,14 @@ export default function PublicInfoCardEmbed() {
                     setError("Info card not found.");
                     return;
                 }
-                setCard(cards[0]);
+                
+                const foundCard = cards[0];
+                if (!foundCard.is_published) {
+                    setError("This info card is not published.");
+                    return;
+                }
+                
+                setCard(foundCard);
             } catch (err) {
                 setError("Failed to load info card.");
             } finally {
