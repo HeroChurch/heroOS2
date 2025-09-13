@@ -9,7 +9,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 import { toast } from 'sonner';
 import { User } from '@/api/entities';
 
-export default function TeamManagementPage() {
+export default function TeamManagement() {
     const [members, setMembers] = useState([]);
     const [roles, setRoles] = useState([]);
     const [client, setClient] = useState(null);
@@ -25,36 +25,61 @@ export default function TeamManagementPage() {
     const loadData = async () => {
         setIsLoading(true);
         try {
-            const user = await User.me();
-            if (user && user.client_id) {
-                 const [memberData, roleData, clientData] = await Promise.all([
-                    ServiceTeamMember.filter({ client_id: user.client_id }),
-                    ServiceTeamRole.filter({ client_id: user.client_id }),
-                    Client.get(user.client_id)
-                ]);
-                setMembers(memberData);
-                setRoles(roleData);
-                setClient(clientData);
-            }
+            // Use demo data without authentication requirements
+            const demoClient = {
+                id: 'demo-client',
+                name: 'Demo Church Community',
+                church_name: 'Demo Church Community'
+            };
+            setClient(demoClient);
+
+            // Set demo roles
+            const demoRoles = [
+                { id: 'role1', name: 'Worship Leader', category: 'worship', description: 'Leads worship services' },
+                { id: 'role2', name: 'Children\'s Ministry', category: 'children', description: 'Manages children programs' },
+                { id: 'role3', name: 'Audio/Visual Tech', category: 'tech', description: 'Manages sound and video equipment' },
+                { id: 'role4', name: 'Greeter', category: 'hospitality', description: 'Welcomes visitors and members' }
+            ];
+            setRoles(demoRoles);
+
+            // Set demo members
+            const demoMembers = [
+                { id: 'member1', name: 'John Smith', email: 'john@church.com', role: 'Worship Leader', department: 'Music Ministry' },
+                { id: 'member2', name: 'Sarah Johnson', email: 'sarah@church.com', role: 'Children\'s Ministry', department: 'Children\'s Ministry' },
+                { id: 'member3', name: 'Mike Wilson', email: 'mike@church.com', role: 'Audio/Visual Tech', department: 'Technical Team' }
+            ];
+            setMembers(demoMembers);
+
         } catch (error) {
-            toast.error("Failed to load team data.");
             console.error("Error loading team management data:", error);
+            // Set empty data on error
+            setMembers([]);
+            setRoles([]);
+            setClient(null);
         }
         setIsLoading(false);
     };
 
     const handleSaveMember = async (memberData) => {
         try {
+            // Demo implementation without API calls
             if (editingMember) {
-                await ServiceTeamMember.update(editingMember.id, memberData);
+                const updatedMembers = members.map(m => 
+                    m.id === editingMember.id ? { ...m, ...memberData } : m
+                );
+                setMembers(updatedMembers);
                 toast.success("Team member updated successfully.");
             } else {
-                await ServiceTeamMember.create({ ...memberData, client_id: client.id });
+                const newMember = { 
+                    ...memberData, 
+                    id: `member_${Date.now()}`,
+                    client_id: client.id 
+                };
+                setMembers([...members, newMember]);
                 toast.success("Team member added successfully.");
             }
             setIsMemberFormOpen(false);
             setEditingMember(null);
-            loadData();
         } catch (error) {
             toast.error("Failed to save team member.");
             console.error("Error saving team member:", error);
@@ -69,9 +94,10 @@ export default function TeamManagementPage() {
     const handleDeleteMember = async (memberId) => {
         if (window.confirm("Are you sure you want to delete this team member?")) {
             try {
-                await ServiceTeamMember.delete(memberId);
+                // Demo implementation without API calls
+                const updatedMembers = members.filter(m => m.id !== memberId);
+                setMembers(updatedMembers);
                 toast.success("Team member deleted.");
-                loadData();
             } catch (error) {
                 toast.error("Failed to delete team member.");
             }
@@ -80,25 +106,9 @@ export default function TeamManagementPage() {
 
     const handleSaveRoles = async (updatedRoles) => {
        try {
-            // This is a simplified approach. A real app might need to handle create, update, delete individually.
-            // For now, we assume we can overwrite. This might need a backend function for robust handling.
-            for (const role of updatedRoles) {
-                if(role.id) {
-                    await ServiceTeamRole.update(role.id, role);
-                } else {
-                    await ServiceTeamRole.create({...role, client_id: client.id});
-                }
-            }
-            // Let's also handle deletions
-            const updatedRoleIds = updatedRoles.map(r => r.id).filter(Boolean);
-            const originalRoles = await ServiceTeamRole.filter({ client_id: client.id });
-            for (const originalRole of originalRoles) {
-                if (!updatedRoleIds.includes(originalRole.id)) {
-                    await ServiceTeamRole.delete(originalRole.id);
-                }
-            }
+            // Demo implementation without API calls
+            setRoles(updatedRoles);
             toast.success("Roles updated successfully.");
-            loadData();
             setIsRoleManagerOpen(false);
        } catch (error) {
            toast.error("Failed to update roles.");
