@@ -267,9 +267,19 @@ export default function Dashboard() { // Renamed from DashboardPage to Dashboard
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const userData = await User.me();
-      setUser(userData);
-      setVisibleWidgets(userData.dashboard_widgets || defaultWidgetLayout);
+      // Try to get user data, but handle authentication errors gracefully
+      let userData = null;
+      try {
+        userData = await User.me();
+        setUser(userData);
+        setVisibleWidgets(userData.dashboard_widgets || defaultWidgetLayout);
+      } catch (authError) {
+        console.warn('Authentication required for full dashboard functionality:', authError.message);
+        // Set default layout for unauthenticated users
+        setVisibleWidgets(defaultWidgetLayout);
+        setIsLoading(false);
+        return;
+      }
 
       let clientData = null;
       if (userData?.client_id) {
