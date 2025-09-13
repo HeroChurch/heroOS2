@@ -84,13 +84,31 @@ Only return valid JSON with no additional text or formatting.`;
             const parsedContent = JSON.parse(jsonString);
 
             if (parsedContent.readings && parsedContent.duration_days) {
-                // Ensure proper structure
-                const validReadings = parsedContent.readings.map((reading, index) => ({
-                    day: reading.day || (index + 1),
-                    passages: reading.passages || [{ reference: 'Genesis 1:1' }],
-                    theme: reading.theme || '',
-                    reflection_question: reading.reflection_question || ''
-                }));
+                // Ensure proper structure and normalize passages
+                const validReadings = parsedContent.readings.map((reading, index) => {
+                    const normalizedPassages = (reading.passages || []).map(passage => {
+                        // Normalize passages to match UI expected schema
+                        if (typeof passage === 'string') {
+                            return { reference: passage };
+                        } else if (passage.reference) {
+                            // Extract book and chapter from reference if possible
+                            const refMatch = passage.reference.match(/^(\w+)\s+(\d+)/);
+                            return {
+                                reference: passage.reference,
+                                book: refMatch ? refMatch[1] : passage.book || 'Genesis',
+                                chapter_start: refMatch ? parseInt(refMatch[2]) : passage.chapter_start || 1
+                            };
+                        }
+                        return { reference: 'Genesis 1:1', book: 'Genesis', chapter_start: 1 };
+                    });
+
+                    return {
+                        day: reading.day || (index + 1),
+                        passages: normalizedPassages.length > 0 ? normalizedPassages : [{ reference: 'Genesis 1:1', book: 'Genesis', chapter_start: 1 }],
+                        theme: reading.theme || '',
+                        reflection_question: reading.reflection_question || ''
+                    };
+                });
 
                 setCurrentPlan(prev => ({
                     ...prev,

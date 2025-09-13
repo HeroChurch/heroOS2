@@ -39,7 +39,7 @@ const AgentCard = ({ agent, isFavorite, canInteract, userRole, isEnabled, onSele
                         "text-base font-semibold text-slate-800 pr-12", // Increased padding right for both switch and star
                         canInteract && "group-hover:text-blue-600"
                     )}>
-                        {agent.title}
+                        {agent.title || agent.name}
                     </CardTitle>
                     <div className="absolute top-2 right-2 flex items-center gap-1">
                         {userRole === 'church_admin' ? (
