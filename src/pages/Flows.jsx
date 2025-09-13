@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardContent, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { PlusCircle, Loader2, Edit, BarChart3, Share2, MoreVertical, Trash2, Eye, Copy, FileText } from 'lucide-react';
+import { PlusCircle, Loader2, Edit, BarChart3, Share2, MoreVertical, Trash2, Eye, Copy, FileText, QrCode } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { Link, useNavigate } from 'react-router-dom';
@@ -15,12 +15,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { demoFlows } from '@/data/demoFlows';
+import ShareFlowDialog from '@/components/flows/ShareFlowDialog';
 
 export default function FlowsPage() {
     const [flows, setFlows] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [flowToShare, setFlowToShare] = useState(null);
     const navigate = useNavigate();
+
+    // Demo client for sharing functionality
+    const demoClient = {
+        id: 'demo_client_123',
+        name: 'Demo Church Community',
+        church_name: 'Demo Church Community',
+        branding: {
+            primary_color: '#2563eb',
+            logo_url: null
+        }
+    };
 
     const loadData = useCallback(async () => {
         setIsLoading(true);
@@ -260,32 +272,13 @@ export default function FlowsPage() {
                 </>
             )}
             
-            {/* Share Flow Dialog - Simple fallback for missing component */}
+            {/* Enhanced Share Flow Dialog */}
             <Dialog open={!!flowToShare} onOpenChange={(open) => !open && setFlowToShare(null)}>
                 {flowToShare && (
-                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4">
-                        <div className="bg-white rounded-lg p-6 max-w-md w-full">
-                            <h3 className="text-lg font-semibold mb-4">Share Flow: {flowToShare.name}</h3>
-                            <p className="text-slate-600 mb-4">Share this flow with others using the public URL:</p>
-                            <div className="bg-slate-100 p-3 rounded border text-sm font-mono break-all mb-4">
-                                {window.location.origin}{createPageUrl(`PublicFlow?id=${flowToShare.id}`)}
-                            </div>
-                            <div className="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    onClick={() => {
-                                        navigator.clipboard.writeText(
-                                            `${window.location.origin}${createPageUrl(`PublicFlow?id=${flowToShare.id}`)}`
-                                        );
-                                        toast.success('URL copied to clipboard!');
-                                    }}
-                                >
-                                    Copy URL
-                                </Button>
-                                <Button onClick={() => setFlowToShare(null)}>Close</Button>
-                            </div>
-                        </div>
-                    </div>
+                    <ShareFlowDialog 
+                        flow={flowToShare} 
+                        client={demoClient}
+                    />
                 )}
             </Dialog>
 
