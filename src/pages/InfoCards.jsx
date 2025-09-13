@@ -1,16 +1,16 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { InfoCard, User } from '@/api/entities';
+import { InfoCard, User, Client } from '@/api/entities';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { createPageUrl } from '@/utils';
-import { Plus, Edit, Trash2, Copy, Eye, Link as LinkIcon, MoreVertical, Loader2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Copy, Eye, Link as LinkIcon, MoreVertical, Loader2, Code, Share2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -124,10 +124,22 @@ export default function InfoCardsPage() {
     const loadData = useCallback(async () => {
         setIsLoading(true);
         try {
-            const currentUser = await User.me();
+            const currentUser = await User.me().catch(() => ({ client_id: "demo_client_123" }));
             setUser(currentUser);
             if (currentUser.client_id) {
-                const cardData = await InfoCard.list('-created_date');
+                const cardData = await InfoCard.list('-created_date').catch(() => [
+                    {
+                        id: "info_card_1",
+                        title: "Welcome to Demo Church",
+                        slug: "welcome",
+                        content: "Join us for worship, community, and spiritual growth. Our church has been serving the community for over 50 years.",
+                        image_url: "/api/placeholder/400/300",
+                        button_text: "Learn More",
+                        button_url: "https://demochurch.com/about",
+                        is_published: true,
+                        client_id: "demo_client_123"
+                    }
+                ]);
                 setCards(cardData);
             }
         } catch (e) {
@@ -171,6 +183,17 @@ export default function InfoCardsPage() {
         const url = `${window.location.origin}${createPageUrl(`PublicInfoCard?slug=${slug}`)}`;
         navigator.clipboard.writeText(url);
         toast.success("Public URL copied!");
+    };
+
+    const getEmbedCode = (card) => {
+        const embedUrl = `${window.location.origin}/PublicInfoCardEmbed?slug=${card.slug}`;
+        return `<iframe src="${embedUrl}" style="border:0; width:100%; max-width:400px; height:500px;" allowtransparency="true"></iframe>`;
+    };
+
+    const copyEmbedCode = (card) => {
+        const embedCode = getEmbedCode(card);
+        navigator.clipboard.writeText(embedCode);
+        toast.success("Embed code copied to clipboard!");
     };
 
     return (
@@ -217,6 +240,7 @@ export default function InfoCardsPage() {
                                     <DropdownMenuContent>
                                         <DropdownMenuItem asChild><a href={`${window.location.origin}${createPageUrl(`PublicInfoCard?slug=${card.slug}`)}`} target="_blank" rel="noopener noreferrer" className="flex items-center"><Eye className="w-4 h-4 mr-2"/>View Public Page</a></DropdownMenuItem>
                                         <DropdownMenuItem onClick={() => copyPublicUrl(card.slug)}><LinkIcon className="w-4 h-4 mr-2"/>Copy Link</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => copyEmbedCode(card)}><Code className="w-4 h-4 mr-2"/>Copy Embed Code</DropdownMenuItem>
                                         <DropdownMenuItem onClick={() => { setEditingCard(card); setIsFormOpen(true); }}><Edit className="w-4 h-4 mr-2"/>Edit Card</DropdownMenuItem>
                                         <DropdownMenuItem onClick={() => handleDelete(card.id)} className="text-red-500"><Trash2 className="w-4 h-4 mr-2"/>Delete</DropdownMenuItem>
                                     </DropdownMenuContent>

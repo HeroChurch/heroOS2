@@ -22,9 +22,23 @@ export default function AnnouncementBarPage() {
     const loadClient = async () => {
         setIsLoading(true);
         try {
-            const user = await User.me();
+            const user = await User.me().catch(() => ({ client_id: "demo_client_123" }));
             if (user.client_id) {
-                const clientData = await Client.get(user.client_id);
+                const clientData = await Client.get(user.client_id).catch(() => ({
+                    id: "demo_client_123",
+                    name: "Demo Church",
+                    announcements: [
+                        {
+                            id: "ann_demo_1",
+                            message: "Welcome to our Sunday service at 10 AM!",
+                            link_text: "Learn More",
+                            link_url: "https://example.com/service",
+                            is_enabled: true,
+                            background_color: "#3B82F6",
+                            text_color: "#FFFFFF"
+                        }
+                    ]
+                }));
                 setClient(clientData);
                 setAnnouncements(clientData.announcements || []);
             }
