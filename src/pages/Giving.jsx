@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, DollarSign, Users, TrendingUp, Download, Clipboard, Check, Zap } from 'lucide-react';
+import { Loader2, DollarSign, Users, TrendingUp, Download, Clipboard, Check, Zap, Target } from 'lucide-react';
 import { toast } from 'sonner';
 import { format, startOfWeek, endOfWeek } from 'date-fns';
 import { createPageUrl } from '@/utils';
@@ -222,6 +222,15 @@ export default function GivingPage() {
                     <p className="text-slate-600 mt-1">Manage funds, track donations, and share your giving page.</p>
                 </div>
                  <div className="flex gap-2 flex-wrap justify-end">
+                    {/* Pledge Management */}
+                    <Button 
+                        variant="outline"
+                        onClick={() => window.location.href = createPageUrl("PledgeManagement")}
+                    >
+                        <Target className="w-4 h-4 mr-2" />
+                        Manage Pledges
+                    </Button>
+
                     {/* Legacy Sync Settings Dialog */}
                     <Dialog open={isLegacySettingsOpen} onOpenChange={setIsLegacySettingsOpen}>
                         <DialogTrigger asChild>
