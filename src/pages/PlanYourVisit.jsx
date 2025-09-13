@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { BioLinkPage, BioLink, Client, User } from '@/api/entities';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -1520,25 +1521,104 @@ const LinkCreationModal = ({ isOpen, onClose, onCreateLink }) => {
     }
   });
   const [activeTab, setActiveTab] = useState('basic');
+  const [isCreating, setIsCreating] = useState(false);
+  const [createdPage, setCreatedPage] = useState(null);
+  const navigate = useNavigate();
 
-  const handleCreate = () => {
-    const newLink = {
-      id: `link_${Date.now()}`,
-      name: linkData.name,
-      url: linkData.url,
-      type: linkData.type,
-      description: linkData.description,
-      settings: linkData.settings,
-      clicks: 0,
-      links: 0,
-      status: 'active',
-      created: new Date()
-    };
-    onCreateLink(newLink);
-    onClose();
-    setLinkData({ name: '', url: '', type: 'biolink', description: '', settings: { backgroundColor: '#3B82F6', textColor: '#FFFFFF', theme: 'modern', socialLinks: [] } });
-    toast.success('Link created successfully!');
+  const handleCreate = async () => {
+    if (!linkData.name || !linkData.url) {
+      toast.error('Please provide both name and URL slug');
+      return;
+    }
+
+    // Validate slug format
+    const slugRegex = /^[a-z0-9-]+$/;
+    if (!slugRegex.test(linkData.url)) {
+      toast.error('URL slug can only contain lowercase letters, numbers, and hyphens');
+      return;
+    }
+
+    setIsCreating(true);
+    try {
+      // Get current user/client - NO FALLBACK FOR SECURITY
+      const user = await User.me();
+      if (!user || !user.client_id) {
+        toast.error('Authentication required. Please log in to create Bio Link pages.');
+        setIsCreating(false);
+        return;
+      }
+
+      // Check slug uniqueness before creation
+      const existingPages = await BioLinkPage.filter({ slug: linkData.url });
+      if (existingPages && existingPages.length > 0) {
+        toast.error('This URL slug is already taken. Please choose a different one.');
+        setIsCreating(false);
+        return;
+      }
+
+      // Create the BioLinkPage
+      const newPage = await BioLinkPage.create({
+        client_id: user.client_id,
+        title: linkData.name,
+        slug: linkData.url,
+        bio: linkData.description,
+        theme_settings: {
+          button_color: linkData.settings.backgroundColor,
+          button_text_color: linkData.settings.textColor,
+          text_color: '#000000',
+          button_corner_radius: 'full'
+        },
+        background_type: 'color',
+        background_value: '#F3F4F6',
+        social_links: {}
+      });
+
+      // Create an initial welcome link
+      if (linkData.type === 'biolink') {
+        await BioLink.create({
+          bio_link_page_id: newPage.id,
+          type: 'link',
+          title: 'Welcome to Our Church',
+          url: 'https://your-church.com',
+          order: 0,
+          is_active: true
+        });
+      }
+
+      setCreatedPage(newPage);
+      onCreateLink && onCreateLink(newPage); // Call the parent callback
+      toast.success('Bio Link page created successfully!');
+    } catch (error) {
+      console.error('Failed to create Bio Link page:', error);
+      
+      // Handle authentication errors specifically
+      if (error.message && error.message.includes('authentication')) {
+        toast.error('Authentication failed. Please log in to continue.');
+      } else if (error.message && error.message.includes('already exists')) {
+        toast.error('This URL slug is already taken. Please choose a different one.');
+      } else {
+        toast.error('Failed to create Bio Link page. Please try again.');
+      }
+    } finally {
+      setIsCreating(false);
+    }
   };
+
+  const handleClose = () => {
+    onClose();
+    setCreatedPage(null);
+    setLinkData({ name: '', url: '', type: 'biolink', description: '', settings: { backgroundColor: '#3B82F6', textColor: '#FFFFFF', theme: 'modern', socialLinks: [] } });
+    setActiveTab('basic');
+  };
+
+  const handleOpenEditor = () => {
+    if (createdPage) {
+      navigate(createPageUrl(`BioLinkEditor?id=${createdPage.id}`));
+    }
+  };
+
+  const publicUrl = createdPage ? 
+    createPageUrl(`PublicBioLink?slug=${createdPage.slug}`) : '';
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -1647,32 +1727,107 @@ const LinkCreationModal = ({ isOpen, onClose, onCreateLink }) => {
           </div>
 
           <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Link Preview</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="min-h-[300px] rounded-lg p-6 text-center" style={{ backgroundColor: linkData.settings.backgroundColor, color: linkData.settings.textColor }}>
-                  <h2 className="text-xl font-bold mb-4">{linkData.name || 'Bio Link Page'}</h2>
-                  <p className="text-sm opacity-90 mb-6">{linkData.description || 'Your bio link description will appear here'}</p>
-                  <div className="space-y-3">
-                    <div className="bg-white/20 rounded-lg p-3 text-sm">Sample Link 1</div>
-                    <div className="bg-white/20 rounded-lg p-3 text-sm">Sample Link 2</div>
-                    <div className="bg-white/20 rounded-lg p-3 text-sm">Sample Link 3</div>
+            {createdPage ? (
+              /* Success State */
+              <Card className="border-green-200 bg-green-50">
+                <CardHeader>
+                  <CardTitle className="text-base text-green-900 flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5" />
+                    Bio Link Page Created!
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-green-700">Your page is now live and ready to share.</p>
+                  
+                  {/* Share URL */}
+                  <div>
+                    <Label className="text-xs font-medium text-slate-700">Share URL</Label>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Input 
+                        value={window.location.origin + publicUrl} 
+                        readOnly 
+                        className="text-sm bg-white" 
+                      />
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        onClick={() => {
+                          navigator.clipboard.writeText(window.location.origin + publicUrl);
+                          toast.success('URL copied to clipboard!');
+                        }}
+                      >
+                        <Copy className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                  
+                  {/* QR Code */}
+                  <div className="text-center">
+                    <QRCodeGenerator 
+                      url={window.location.origin + publicUrl}
+                      initialSettings={{ size: 150, color: '#000000', backgroundColor: '#FFFFFF' }}
+                    />
+                  </div>
+                  
+                  {/* Action Buttons */}
+                  <div className="flex gap-2">
+                    <Button onClick={() => window.open(window.location.origin + publicUrl, '_blank')} variant="outline" className="flex-1">
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      View Page
+                    </Button>
+                    <Button onClick={handleOpenEditor} className="flex-1">
+                      <Edit className="w-4 h-4 mr-2" />
+                      Open in Editor
+                    </Button>
+                  </div>
+                  
+                  <div className="pt-2 border-t">
+                    <Button onClick={handleClose} variant="ghost" className="w-full">
+                      Create Another Page
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              /* Live Preview State */
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Link Preview</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="min-h-[300px] rounded-lg p-6 text-center" style={{ backgroundColor: linkData.settings.backgroundColor, color: linkData.settings.textColor }}>
+                    <h2 className="text-xl font-bold mb-4">{linkData.name || 'Bio Link Page'}</h2>
+                    <p className="text-sm opacity-90 mb-6">{linkData.description || 'Your bio link description will appear here'}</p>
+                    <div className="space-y-3">
+                      <div className="bg-white/20 rounded-lg p-3 text-sm">Welcome to Our Church</div>
+                      <div className="bg-white/20 rounded-lg p-3 text-sm">Sample Link 2</div>
+                      <div className="bg-white/20 rounded-lg p-3 text-sm">Sample Link 3</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
-            <div className="flex gap-2">
-              <Button onClick={handleCreate} className="flex-1" disabled={!linkData.name || !linkData.url}>
-                <PlusCircle className="w-4 h-4 mr-2" />
-                Create Link Page
-              </Button>
-              <Button variant="outline" onClick={onClose}>
-                Cancel
-              </Button>
-            </div>
+            {!createdPage && (
+              <div className="flex gap-2">
+                <Button onClick={handleCreate} className="flex-1" disabled={!linkData.name || !linkData.url || isCreating}>
+                  {isCreating ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Creating...
+                    </>
+                  ) : (
+                    <>
+                      <PlusCircle className="w-4 h-4 mr-2" />
+                      Create Link Page
+                    </>
+                  )}
+                </Button>
+                <Button variant="outline" onClick={handleClose}>
+                  Cancel
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </DialogContent>
@@ -1748,12 +1903,56 @@ const LinkCard = ({ link, onEdit, onView, onAnalytics }) => (
 );
 
 // Enhanced Link Management Component
-const LinkManagement = ({ bioLinks, onCreateLink }) => {
+const LinkManagement = ({ onCreateLink }) => {
   const [showCreationModal, setShowCreationModal] = useState(false);
   const [selectedType, setSelectedType] = useState('all');
+  const [bioLinks, setBioLinks] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+
+  // Fetch real BioLinkPage data
+  const fetchBioLinks = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const user = await User.me().catch(() => ({ client_id: "demo_client_123" }));
+      if (user.client_id) {
+        const pages = await BioLinkPage.filter({ client_id: user.client_id });
+        
+        // Add stats to each page
+        const pagesWithStats = await Promise.all(pages.map(async page => {
+          const links = await BioLink.filter({ bio_link_page_id: page.id });
+          const totalClicks = links.reduce((acc, link) => acc + (link.click_count || 0), 0);
+          return {
+            ...page,
+            name: page.title, // Map title to name for consistency
+            url: page.slug, // Map slug to url for consistency
+            type: 'biolink', // Default type
+            description: page.bio || '', // Map bio to description
+            clicks: totalClicks,
+            links: links.length,
+            status: 'active',
+            created: new Date(page.created_at || Date.now())
+          };
+        }));
+
+        setBioLinks(pagesWithStats);
+      }
+    } catch (error) {
+      console.error('Failed to fetch Bio Link pages:', error);
+      toast.error('Failed to load Bio Link pages');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBioLinks();
+  }, [fetchBioLinks]);
 
   const handleCreateLink = (linkData) => {
-    onCreateLink(linkData);
+    // Refresh the list after creating a new link
+    fetchBioLinks();
+    onCreateLink && onCreateLink(linkData);
   };
 
   const filteredLinks = selectedType === 'all' 
@@ -1807,19 +2006,47 @@ const LinkManagement = ({ bioLinks, onCreateLink }) => {
       </div>
 
       {/* Links Grid */}
-      <div className="grid gap-4">
-        {filteredLinks.map(link => (
-          <LinkCard 
-            key={link.id} 
-            link={link}
-            onEdit={(link) => console.log('Edit link:', link.id)}
-            onView={(link) => window.open(`https://your-church.com/${link.url}`, '_blank')}
-            onAnalytics={(link) => console.log('View analytics:', link.id)}
-          />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="grid gap-4">
+          {[1, 2, 3].map(i => (
+            <Card key={i} className="animate-pulse">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-slate-200 rounded-lg"></div>
+                    <div className="space-y-2">
+                      <div className="w-32 h-4 bg-slate-200 rounded"></div>
+                      <div className="w-48 h-3 bg-slate-200 rounded"></div>
+                      <div className="flex gap-2">
+                        <div className="w-16 h-3 bg-slate-200 rounded"></div>
+                        <div className="w-16 h-3 bg-slate-200 rounded"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="w-16 h-8 bg-slate-200 rounded"></div>
+                    <div className="w-8 h-8 bg-slate-200 rounded"></div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          {filteredLinks.map(link => (
+            <LinkCard 
+              key={link.id} 
+              link={link}
+              onEdit={(link) => navigate(createPageUrl(`BioLinkEditor?id=${link.id}`))}
+              onView={(link) => window.open(window.location.origin + createPageUrl(`PublicBioLink?slug=${link.slug || link.url}`), '_blank')}
+              onAnalytics={(link) => console.log('View analytics for:', link.name)}
+            />
+          ))}
+        </div>
+      )}
 
-      {filteredLinks.length === 0 && (
+      {!isLoading && filteredLinks.length === 0 && (
         <div className="text-center py-12">
           <LinkIcon className="w-12 h-12 text-slate-400 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-slate-600 mb-2">No link pages found</h3>
@@ -2178,7 +2405,6 @@ export default function PlanYourVisit() {
         {/* Links Tab */}
         <TabsContent value="links">
           <LinkManagement 
-            bioLinks={systemData.bioLinks}
             onCreateLink={handleCreateLink}
           />
         </TabsContent>
