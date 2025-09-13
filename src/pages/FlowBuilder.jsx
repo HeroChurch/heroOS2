@@ -48,7 +48,7 @@ const createNewFlow = (clientId) => {
     };
 };
 
-export default function FlowBuilderPage() {
+export default function FlowBuilder() {
     const { id: flowId } = useParams();
     const isNew = flowId === 'new';
     const navigate = useNavigate();
@@ -64,7 +64,13 @@ export default function FlowBuilderPage() {
 
     // Load user data first to get client_id for new flows
     useEffect(() => {
-        User.me().then(setUser).catch(() => toast.error("You must be logged in."));
+        // Use demo user without authentication requirements
+        const demoUser = {
+            id: 'demo-user',
+            name: 'Demo User',
+            client_id: 'demo-client'
+        };
+        setUser(demoUser);
     }, []);
 
     useEffect(() => {
