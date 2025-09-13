@@ -130,20 +130,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
 
 const HeroOSLogo = () => (
-    <img 
-        src="/src/assets/heroos-logo.png" 
-        alt="HeroOS Logo" 
-        className="w-10 h-10 object-contain"
-        onError={(e) => {
-            // Fallback to SVG if image fails to load
-            e.target.style.display = 'none';
-            e.target.nextSibling.style.display = 'block';
-        }}
-    />
-);
-
-const HeroOSLogoFallback = () => (
-    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style={{display: 'none'}}>
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
             <linearGradient id="logoGradient" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#3B82F6" />
@@ -604,22 +591,14 @@ export default function Layout({ children, currentPageName }) {
       <AppContext.Provider value={{ user, client, isSidebarCollapsed, setSidebarCollapsed }}>
       <div className="min-h-screen flex w-full bg-white">
         <Sidebar className={`border-r bg-white transition-all duration-300 ${isSidebarCollapsed ? 'w-20' : 'w-72'}`}>
-          <SidebarHeader className="p-4 border-b">
-              {/* HeroOS Logo above everything */}
-              <div className="flex items-center justify-center mb-3">
-                <HeroOSLogo />
-                <HeroOSLogoFallback />
-              </div>
-              
-              {/* Navigation title below logo */}
-              <div className="flex items-center gap-3">
-                {!isSidebarCollapsed && (
-                  <div className="text-center w-full">
-                    <h2 className="font-bold text-lg text-gray-900">heroOS</h2>
-                    {client && <p className="text-xs text-gray-500">{client.name}</p>}
-                  </div>
-                )}
-              </div>
+          <SidebarHeader className="p-4 border-b flex items-center gap-3">
+              <HeroOSLogo />
+              {!isSidebarCollapsed && (
+                <div>
+                  <h2 className="font-bold text-lg text-gray-900">heroOS</h2>
+                  {client && <p className="text-xs text-gray-500">{client.name}</p>}
+                </div>
+              )}
           </SidebarHeader>
 
           <SidebarContent className="p-2 flex-1">
@@ -727,12 +706,9 @@ export default function Layout({ children, currentPageName }) {
               <SheetContent side="left" className="p-0">
                 {/* Re-render the sidebar content inside the sheet for mobile */}
                 <Sidebar className="w-full border-r-0">
-                  <SidebarHeader className="p-4 border-b">
-                    <div className="flex items-center justify-center mb-3">
-                      <HeroOSLogo />
-                      <HeroOSLogoFallback />
-                    </div>
-                    <div className="text-center w-full">
+                  <SidebarHeader className="p-4 border-b flex items-center gap-3">
+                    <HeroOSLogo />
+                    <div>
                       <h2 className="font-bold text-lg text-gray-900">heroOS</h2>
                       {client && <p className="text-xs text-gray-500">{client.name}</p>}
                     </div>
