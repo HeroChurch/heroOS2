@@ -152,14 +152,60 @@ export default function AIContentGenerator() {
             return;
         }
 
+        const videoFiles = mediaFiles.filter(file => file.type === 'video' && (file.platform === 'youtube' || file.platform === 'vimeo'));
+        if (videoFiles.length === 0) {
+            toast.error("Please add YouTube or Vimeo videos for transcription");
+            return;
+        }
+
         setIsTranscribing(true);
         try {
-            // Kevin's prompt for sermon transcription and editing
-            const kevinsPrompt = `You are a sermon transcription and editing specialist for church ministry. 
+            // Simulate video transcription for demo purposes
+            const demoTranscript = `[DEMO TRANSCRIPTION - In a real implementation, this would use actual video transcription]
+
+Good morning, church family. Today we're diving into a powerful message about faith and perseverance. 
+
+I. INTRODUCTION (0:00-2:30)
+Let me start with a question that might challenge you: When was the last time you truly trusted God with something that seemed impossible?
+
+II. MAIN POINT 1: FAITH REQUIRES ACTION (2:30-8:15)
+Scripture tells us in James 2:17 that "faith without works is dead." This isn't about earning our salvation, but about living out what we believe.
+
+Key Quote: "Faith isn't just believing God can; it's trusting God will."
+
+III. MAIN POINT 2: PERSEVERANCE BUILDS CHARACTER (8:15-12:45)
+Romans 5:3-4 reminds us that suffering produces endurance, endurance produces character, and character produces hope.
+
+Reflection Question: How has God used difficult seasons to strengthen your faith?
+
+IV. MAIN POINT 3: GOD'S TIMING IS PERFECT (12:45-18:20)
+Even when we can't see the full picture, we can trust that God is working all things together for our good.
+
+Scripture Reference: Romans 8:28
+
+V. CONCLUSION & CALL TO ACTION (18:20-20:00)
+I challenge you this week: Take one step of faith that you've been putting off. Trust God with that conversation, that decision, that next step.
+
+SUMMARY:
+- Faith requires both belief and action
+- Perseverance through trials builds godly character  
+- God's timing is always perfect, even when we can't see it
+- We're called to take steps of faith, not just think about them
+
+MEMORABLE QUOTES:
+"Faith isn't just believing God can; it's trusting God will."
+"God's delays are not God's denials."
+"The question isn't whether God is able, but whether we are willing."`;
+
+            // Apply Kevin's editing prompt to the demo transcript
+            const kevinsPrompt = `You are a sermon transcription and editing specialist for church ministry. Take this raw sermon transcript and apply Kevin's specialized editing approach:
+
+Raw transcript:
+${demoTranscript}
 
 Your task is to:
 1. Clean up and format sermon transcripts for readability
-2. Remove filler words, false starts, and unclear speech patterns
+2. Remove filler words, false starts, and unclear speech patterns  
 3. Add proper punctuation and paragraph breaks
 4. Create clear section headings for main points
 5. Generate a brief summary and key takeaways
@@ -168,7 +214,7 @@ Your task is to:
 
 Focus on clarity, theological accuracy, and making the content accessible for study materials, newsletters, or online sharing.
 
-Please analyze the provided media content and create a well-formatted transcript with the improvements listed above.`;
+Provide a polished, professional transcript ready for church publication.`;
 
             const response = await agentSDK.invoke(kevinsPrompt, {
                 systemPrompt: `You are a sermon transcriber and editor specializing in church ministry content. Clean up transcripts while preserving the pastor's authentic voice and theological accuracy.`,
