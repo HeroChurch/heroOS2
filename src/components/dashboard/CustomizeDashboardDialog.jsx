@@ -7,7 +7,7 @@ import { GripVertical, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 
-export default function CustomizeDashboardDialog({ open, onOpenChange, availableWidgets, enabledWidgets, onSave }) {
+export function CustomizeDashboardDialog({ open, onOpenChange, availableWidgets, enabledWidgets, onSave }) {
     const [activeWidgets, setActiveWidgets] = useState([]);
 
     useEffect(() => {

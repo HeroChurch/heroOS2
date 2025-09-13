@@ -8,9 +8,9 @@ import { Client } from "@/api/entities";
 import { BibleReadingPlan } from "@/api/entities";
 import { Event } from "@/api/entities";
 import { BioLinkPage } from "@/api/entities";
-import IntegratedChatbot from "./components/support/IntegratedChatbot";
-import SupportChatbot from "./components/support/SupportChatbot"; // Added SupportChatbot import
-import ChatbotContext, { ChatbotProvider } from './components/support/ChatbotContext';
+import IntegratedChatbot from "../components/support/IntegratedChatbot";
+import SupportChatbot from "../components/support/SupportChatbot"; // Added SupportChatbot import
+import ChatbotContext, { ChatbotProvider } from '../components/support/ChatbotContext';
 import {
   LayoutDashboard,
   Calendar,
@@ -101,7 +101,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "./components/ui/accordion";
+} from "@/components/ui/accordion";
 import {
   Sidebar,
   SidebarContent,
@@ -115,9 +115,9 @@ import {
   SidebarProvider,
   SidebarTrigger,
   SidebarFooter
-} from "./components/ui/sidebar";
-import { Button } from "./components/ui/button";
-import { Badge } from "./components/ui/badge";
+} from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -125,9 +125,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "./components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "./components/ui/sheet";
-import { Toaster } from "./components/ui/sonner";
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Toaster } from "@/components/ui/sonner";
 
 const HeroOSLogo = () => (
     <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">

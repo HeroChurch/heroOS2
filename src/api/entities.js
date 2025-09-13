@@ -153,6 +153,10 @@ export const Flow = base44.entities.Flow;
 
 export const FlowSubmission = base44.entities.FlowSubmission;
 
+// Aliases for backward compatibility
+export const Form = base44.entities.Flow;
+export const FormSubmission = base44.entities.FlowSubmission;
+
 export const LiveStreamSignUp = base44.entities.LiveStreamSignUp;
 
 export const Agent = base44.entities.Agent;
