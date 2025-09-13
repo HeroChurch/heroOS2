@@ -691,7 +691,7 @@ function PagesContent() {
                 
                 <Route path="/PublicPlanYourVisit" element={<PublicPlanYourVisit />} />
                 
-                <Route path="/planyourvisit" element={<Navigate to={`/PublicPlanYourVisit${location.search}`} replace />} />
+                <Route path="/planyourvisit" element={<PlanYourVisit />} />
                 
                 <Route path="/SMSCampaigns" element={<SMSCampaigns />} />
                 
