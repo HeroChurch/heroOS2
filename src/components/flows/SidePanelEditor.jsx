@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Trash2, X, PlusCircle, GripVertical, Type, Mail, Phone, Hash, Calendar, FileImage, Star, CheckSquare, Radio, CreditCard, Zap } from 'lucide-react';
+import { Trash2, X, PlusCircle, GripVertical, Type, Mail, Phone, Hash, Calendar, FileImage, Star, CheckSquare, Radio, CreditCard, Zap, Palette, Layout, AlignLeft, AlignCenter, AlignRight, ImageIcon } from 'lucide-react';
 import {
     Accordion,
     AccordionContent,
@@ -16,6 +16,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import ColorPicker from '../customization/ColorPicker';
+import { getAvailableThemes, applyThemePreset } from '@/utils/brandingUtils';
 import {
     DragDropContext,
     Droppable,
@@ -375,27 +376,673 @@ export default function SidePanelEditor({ step, flow, updateFlow, onClose }) {
                         </AccordionContent>
                     </AccordionItem>
                     <AccordionItem value="branding">
-                        <AccordionTrigger className="font-semibold">Branding</AccordionTrigger>
-                        <AccordionContent className="space-y-4 pt-4">
-                            <div className="space-y-2">
-                                <Label>Logo URL</Label>
-                                <Input value={flow.branding?.logoUrl || ''} onChange={e => handleBrandingChange('logoUrl', e.target.value)} />
+                        <AccordionTrigger className="font-semibold">Branding & Styling</AccordionTrigger>
+                        <AccordionContent className="space-y-6 pt-4">
+                            {/* Theme Presets */}
+                            <div className="space-y-3">
+                                <Label className="text-sm font-medium flex items-center gap-2">
+                                    <Palette className="w-4 h-4" />
+                                    Theme Presets
+                                </Label>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {getAvailableThemes().map(theme => (
+                                        <Button
+                                            key={theme.key}
+                                            variant={flow.branding?.theme === theme.key ? "default" : "outline"}
+                                            size="sm"
+                                            className="h-auto p-3 flex flex-col items-center gap-2 relative"
+                                            onClick={() => {
+                                                // Apply complete theme preset
+                                                const presetBranding = applyThemePreset(theme.key);
+                                                updateFlow({ ...flow, branding: presetBranding });
+                                            }}
+                                        >
+                                            <div className="flex gap-1">
+                                                <div 
+                                                    className="w-3 h-3 rounded-sm border"
+                                                    style={{ 
+                                                        backgroundColor: theme.preview.primaryColor,
+                                                        borderColor: '#e5e7eb'
+                                                    }}
+                                                />
+                                                <div 
+                                                    className="w-3 h-3 rounded-sm"
+                                                    style={{ backgroundColor: theme.preview.accentColor }}
+                                                />
+                                                <div 
+                                                    className="w-3 h-3 rounded-sm"
+                                                    style={{ backgroundColor: theme.preview.buttonColor }}
+                                                />
+                                            </div>
+                                            <span className="text-xs font-medium text-center leading-tight">
+                                                {theme.name}
+                                            </span>
+                                            {flow.branding?.theme === theme.key && (
+                                                <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full" />
+                                            )}
+                                        </Button>
+                                    ))}
+                                </div>
+                                <p className="text-xs text-slate-500">
+                                    Select a preset to apply a complete theme, or customize individual settings below.
+                                </p>
                             </div>
-                            <div className="space-y-2">
-                                <Label>Primary Color (Background)</Label>
-                                <ColorPicker color={flow.branding?.primaryColor || '#FFFFFF'} onChange={color => handleBrandingChange('primaryColor', color)} />
+
+                            {/* Color Controls */}
+                            <div className="space-y-4">
+                                <Label className="text-sm font-medium flex items-center gap-2">
+                                    <Palette className="w-4 h-4" />
+                                    Colors
+                                </Label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Background Color</Label>
+                                        <div className="flex gap-2">
+                                            <div 
+                                                className="w-6 h-6 rounded border cursor-pointer"
+                                                style={{ backgroundColor: flow.branding?.primaryColor || '#FFFFFF' }}
+                                                onClick={() => {
+                                                    // Color picker would open here
+                                                }}
+                                            />
+                                            <Input 
+                                                value={flow.branding?.primaryColor || '#FFFFFF'} 
+                                                onChange={e => handleBrandingChange('primaryColor', e.target.value)}
+                                                placeholder="#FFFFFF"
+                                                className="text-xs"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Text Color</Label>
+                                        <div className="flex gap-2">
+                                            <div 
+                                                className="w-6 h-6 rounded border cursor-pointer"
+                                                style={{ backgroundColor: flow.branding?.secondaryColor || '#000000' }}
+                                            />
+                                            <Input 
+                                                value={flow.branding?.secondaryColor || '#000000'} 
+                                                onChange={e => handleBrandingChange('secondaryColor', e.target.value)}
+                                                placeholder="#000000"
+                                                className="text-xs"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Accent Color</Label>
+                                        <div className="flex gap-2">
+                                            <div 
+                                                className="w-6 h-6 rounded border cursor-pointer"
+                                                style={{ backgroundColor: flow.branding?.accentColor || '#3B82F6' }}
+                                            />
+                                            <Input 
+                                                value={flow.branding?.accentColor || '#3B82F6'} 
+                                                onChange={e => handleBrandingChange('accentColor', e.target.value)}
+                                                placeholder="#3B82F6"
+                                                className="text-xs"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Border Color</Label>
+                                        <div className="flex gap-2">
+                                            <div 
+                                                className="w-6 h-6 rounded border cursor-pointer"
+                                                style={{ backgroundColor: flow.branding?.borderColor || '#E5E7EB' }}
+                                            />
+                                            <Input 
+                                                value={flow.branding?.borderColor || '#E5E7EB'} 
+                                                onChange={e => handleBrandingChange('borderColor', e.target.value)}
+                                                placeholder="#E5E7EB"
+                                                className="text-xs"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                             <div className="space-y-2">
-                                <Label>Secondary Color (Text)</Label>
-                                <ColorPicker color={flow.branding?.secondaryColor || '#000000'} onChange={color => handleBrandingChange('secondaryColor', color)} />
+
+                            {/* Typography Controls */}
+                            <div className="space-y-4">
+                                <Label className="text-sm font-medium flex items-center gap-2">
+                                    <Type className="w-4 h-4" />
+                                    Typography
+                                </Label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Font Family</Label>
+                                        <Select value={flow.branding?.fontFamily || 'sans'} onValueChange={val => handleBrandingChange('fontFamily', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="system">System Default</SelectItem>
+                                                <SelectItem value="sans">Inter (Sans Serif)</SelectItem>
+                                                <SelectItem value="serif">Georgia (Serif)</SelectItem>
+                                                <SelectItem value="mono">JetBrains Mono</SelectItem>
+                                                <SelectItem value="playfair">Playfair Display</SelectItem>
+                                                <SelectItem value="roboto">Roboto</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Heading Size</Label>
+                                        <Select value={flow.branding?.headingSize || 'xl'} onValueChange={val => handleBrandingChange('headingSize', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="sm">Small</SelectItem>
+                                                <SelectItem value="base">Base</SelectItem>
+                                                <SelectItem value="lg">Large</SelectItem>
+                                                <SelectItem value="xl">Extra Large</SelectItem>
+                                                <SelectItem value="2xl">2X Large</SelectItem>
+                                                <SelectItem value="3xl">3X Large</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Text Alignment</Label>
+                                        <div className="flex gap-1">
+                                            {[
+                                                { value: 'left', icon: AlignLeft },
+                                                { value: 'center', icon: AlignCenter },
+                                                { value: 'right', icon: AlignRight }
+                                            ].map(({ value, icon: Icon }) => (
+                                                <Button
+                                                    key={value}
+                                                    variant={flow.branding?.textAlign === value ? "default" : "outline"}
+                                                    size="sm"
+                                                    className="flex-1 h-8"
+                                                    onClick={() => handleBrandingChange('textAlign', value)}
+                                                >
+                                                    <Icon className="w-3 h-3" />
+                                                </Button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Line Height</Label>
+                                        <Select value={flow.branding?.lineHeight || 'normal'} onValueChange={val => handleBrandingChange('lineHeight', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="tight">Tight</SelectItem>
+                                                <SelectItem value="normal">Normal</SelectItem>
+                                                <SelectItem value="relaxed">Relaxed</SelectItem>
+                                                <SelectItem value="loose">Loose</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
                             </div>
-                             <div className="space-y-2">
-                                <Label>Button Background Color</Label>
-                                <ColorPicker color={flow.branding?.buttonStyle?.backgroundColor || '#3B82F6'} onChange={color => handleBrandingChange('buttonStyle.backgroundColor', color)} />
+
+                            {/* Layout Controls */}
+                            <div className="space-y-4">
+                                <Label className="text-sm font-medium flex items-center gap-2">
+                                    <Layout className="w-4 h-4" />
+                                    Layout & Spacing
+                                </Label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Form Width</Label>
+                                        <Select value={flow.branding?.formWidth || 'medium'} onValueChange={val => handleBrandingChange('formWidth', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="narrow">Narrow (400px)</SelectItem>
+                                                <SelectItem value="small">Small (500px)</SelectItem>
+                                                <SelectItem value="medium">Medium (600px)</SelectItem>
+                                                <SelectItem value="large">Large (800px)</SelectItem>
+                                                <SelectItem value="wide">Wide (1000px)</SelectItem>
+                                                <SelectItem value="full">Full Width</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Field Spacing</Label>
+                                        <Select value={flow.branding?.fieldSpacing || 'medium'} onValueChange={val => handleBrandingChange('fieldSpacing', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="tight">Tight</SelectItem>
+                                                <SelectItem value="compact">Compact</SelectItem>
+                                                <SelectItem value="normal">Normal</SelectItem>
+                                                <SelectItem value="medium">Medium</SelectItem>
+                                                <SelectItem value="relaxed">Relaxed</SelectItem>
+                                                <SelectItem value="loose">Loose</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Form Padding</Label>
+                                        <Select value={flow.branding?.formPadding || 'medium'} onValueChange={val => handleBrandingChange('formPadding', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="none">None</SelectItem>
+                                                <SelectItem value="xs">Extra Small</SelectItem>
+                                                <SelectItem value="small">Small</SelectItem>
+                                                <SelectItem value="medium">Medium</SelectItem>
+                                                <SelectItem value="large">Large</SelectItem>
+                                                <SelectItem value="xl">Extra Large</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Border Radius</Label>
+                                        <Select value={flow.branding?.borderRadius || 'md'} onValueChange={val => handleBrandingChange('borderRadius', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="none">None</SelectItem>
+                                                <SelectItem value="sm">Small</SelectItem>
+                                                <SelectItem value="base">Base</SelectItem>
+                                                <SelectItem value="md">Medium</SelectItem>
+                                                <SelectItem value="lg">Large</SelectItem>
+                                                <SelectItem value="xl">Extra Large</SelectItem>
+                                                <SelectItem value="2xl">2X Large</SelectItem>
+                                                <SelectItem value="full">Full Rounded</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
                             </div>
-                             <div className="space-y-2">
-                                <Label>Button Text Color</Label>
-                                <ColorPicker color={flow.branding?.buttonStyle?.textColor || '#FFFFFF'} onChange={color => handleBrandingChange('buttonStyle.textColor', color)} />
+
+                            {/* Logo & Branding */}
+                            <div className="space-y-4">
+                                <Label className="text-sm font-medium flex items-center gap-2">
+                                    <ImageIcon className="w-4 h-4" />
+                                    Logo & Imagery
+                                </Label>
+                                <div className="space-y-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Logo URL</Label>
+                                        <Input 
+                                            value={flow.branding?.logoUrl || ''} 
+                                            onChange={e => handleBrandingChange('logoUrl', e.target.value)}
+                                            placeholder="https://example.com/logo.png"
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Logo Position</Label>
+                                            <Select value={flow.branding?.logoPosition || 'center'} onValueChange={val => handleBrandingChange('logoPosition', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="left">Left</SelectItem>
+                                                    <SelectItem value="center">Center</SelectItem>
+                                                    <SelectItem value="right">Right</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Logo Size</Label>
+                                            <Select value={flow.branding?.logoSize || 'medium'} onValueChange={val => handleBrandingChange('logoSize', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="xs">Extra Small</SelectItem>
+                                                    <SelectItem value="small">Small</SelectItem>
+                                                    <SelectItem value="medium">Medium</SelectItem>
+                                                    <SelectItem value="large">Large</SelectItem>
+                                                    <SelectItem value="xl">Extra Large</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Background Image URL (Optional)</Label>
+                                        <Input 
+                                            value={flow.branding?.backgroundImage || ''} 
+                                            onChange={e => handleBrandingChange('backgroundImage', e.target.value)}
+                                            placeholder="https://example.com/background.jpg"
+                                        />
+                                    </div>
+                                    {flow.branding?.backgroundImage && (
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className="space-y-2">
+                                                <Label className="text-xs">Background Size</Label>
+                                                <Select value={flow.branding?.backgroundSize || 'cover'} onValueChange={val => handleBrandingChange('backgroundSize', val)}>
+                                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="cover">Cover</SelectItem>
+                                                        <SelectItem value="contain">Contain</SelectItem>
+                                                        <SelectItem value="auto">Auto</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label className="text-xs">Background Position</Label>
+                                                <Select value={flow.branding?.backgroundPosition || 'center'} onValueChange={val => handleBrandingChange('backgroundPosition', val)}>
+                                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="center">Center</SelectItem>
+                                                        <SelectItem value="top">Top</SelectItem>
+                                                        <SelectItem value="bottom">Bottom</SelectItem>
+                                                        <SelectItem value="left">Left</SelectItem>
+                                                        <SelectItem value="right">Right</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Colors */}
+                            <div className="space-y-4">
+                                <Label className="text-sm font-medium">Colors</Label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Background</Label>
+                                        <ColorPicker color={flow.branding?.primaryColor || '#FFFFFF'} onChange={color => handleBrandingChange('primaryColor', color)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Text Color</Label>
+                                        <ColorPicker color={flow.branding?.secondaryColor || '#000000'} onChange={color => handleBrandingChange('secondaryColor', color)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Accent Color</Label>
+                                        <ColorPicker color={flow.branding?.accentColor || '#3B82F6'} onChange={color => handleBrandingChange('accentColor', color)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Border Color</Label>
+                                        <ColorPicker color={flow.branding?.borderColor || '#E5E7EB'} onChange={color => handleBrandingChange('borderColor', color)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Label Color</Label>
+                                        <ColorPicker color={flow.branding?.labelColor || flow.branding?.secondaryColor || '#000000'} onChange={color => handleBrandingChange('labelColor', color)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Input Background</Label>
+                                        <ColorPicker color={flow.branding?.inputBackground || '#FFFFFF'} onChange={color => handleBrandingChange('inputBackground', color)} />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Typography */}
+                            <div className="space-y-4">
+                                <Label className="text-sm font-medium flex items-center gap-2">
+                                    <Type className="w-4 h-4" />
+                                    Typography
+                                </Label>
+                                <div className="space-y-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Font Family</Label>
+                                        <Select value={flow.branding?.fontFamily || 'system'} onValueChange={val => handleBrandingChange('fontFamily', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="system">System Default</SelectItem>
+                                                <SelectItem value="sans">Inter (Sans-serif)</SelectItem>
+                                                <SelectItem value="serif">Georgia (Serif)</SelectItem>
+                                                <SelectItem value="mono">JetBrains Mono</SelectItem>
+                                                <SelectItem value="playfair">Playfair Display</SelectItem>
+                                                <SelectItem value="roboto">Roboto</SelectItem>
+                                                <SelectItem value="open-sans">Open Sans</SelectItem>
+                                                <SelectItem value="custom">Custom Font</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    {flow.branding?.fontFamily === 'custom' && (
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Custom Font Name</Label>
+                                            <Input 
+                                                value={flow.branding?.customFontName || ''} 
+                                                onChange={e => handleBrandingChange('customFontName', e.target.value)}
+                                                placeholder="Poppins, Arial, sans-serif"
+                                            />
+                                        </div>
+                                    )}
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Heading Size</Label>
+                                            <Select value={flow.branding?.headingSize || 'xl'} onValueChange={val => handleBrandingChange('headingSize', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="sm">Small</SelectItem>
+                                                    <SelectItem value="base">Base</SelectItem>
+                                                    <SelectItem value="lg">Large</SelectItem>
+                                                    <SelectItem value="xl">Extra Large</SelectItem>
+                                                    <SelectItem value="2xl">2X Large</SelectItem>
+                                                    <SelectItem value="3xl">3X Large</SelectItem>
+                                                    <SelectItem value="4xl">4X Large</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Text Alignment</Label>
+                                            <div className="flex gap-1">
+                                                {[
+                                                    { value: 'left', icon: AlignLeft },
+                                                    { value: 'center', icon: AlignCenter },
+                                                    { value: 'right', icon: AlignRight }
+                                                ].map(({ value, icon: Icon }) => (
+                                                    <Button
+                                                        key={value}
+                                                        variant={flow.branding?.textAlign === value ? 'default' : 'outline'}
+                                                        size="sm"
+                                                        className="p-2 h-8"
+                                                        onClick={() => handleBrandingChange('textAlign', value)}
+                                                    >
+                                                        <Icon className="w-3 h-3" />
+                                                    </Button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Font Size</Label>
+                                            <Select value={flow.branding?.fontSize || '1rem'} onValueChange={val => handleBrandingChange('fontSize', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="0.875rem">Small (14px)</SelectItem>
+                                                    <SelectItem value="1rem">Medium (16px)</SelectItem>
+                                                    <SelectItem value="1.125rem">Large (18px)</SelectItem>
+                                                    <SelectItem value="1.25rem">Extra Large (20px)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Line Height</Label>
+                                            <Select value={flow.branding?.lineHeight || 'normal'} onValueChange={val => handleBrandingChange('lineHeight', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="tight">Tight</SelectItem>
+                                                    <SelectItem value="normal">Normal</SelectItem>
+                                                    <SelectItem value="relaxed">Relaxed</SelectItem>
+                                                    <SelectItem value="loose">Loose</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Letter Spacing</Label>
+                                            <Select value={flow.branding?.letterSpacing || 'normal'} onValueChange={val => handleBrandingChange('letterSpacing', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="tighter">Tighter</SelectItem>
+                                                    <SelectItem value="tight">Tight</SelectItem>
+                                                    <SelectItem value="normal">Normal</SelectItem>
+                                                    <SelectItem value="wide">Wide</SelectItem>
+                                                    <SelectItem value="wider">Wider</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Button Styling */}
+                            <div className="space-y-4">
+                                <Label className="text-sm font-medium">Button Styling</Label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Background</Label>
+                                        <ColorPicker color={flow.branding?.buttonStyle?.backgroundColor || '#3B82F6'} onChange={color => handleBrandingChange('buttonStyle.backgroundColor', color)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Text Color</Label>
+                                        <ColorPicker color={flow.branding?.buttonStyle?.textColor || '#FFFFFF'} onChange={color => handleBrandingChange('buttonStyle.textColor', color)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Border Color</Label>
+                                        <ColorPicker color={flow.branding?.buttonStyle?.borderColor || 'transparent'} onChange={color => handleBrandingChange('buttonStyle.borderColor', color)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Border Width</Label>
+                                        <Select value={flow.branding?.buttonStyle?.borderWidth || '0'} onValueChange={val => handleBrandingChange('buttonStyle.borderWidth', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="0">None</SelectItem>
+                                                <SelectItem value="1px">Thin (1px)</SelectItem>
+                                                <SelectItem value="2px">Medium (2px)</SelectItem>
+                                                <SelectItem value="3px">Thick (3px)</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Border Radius</Label>
+                                        <Select value={flow.branding?.buttonStyle?.borderRadius || 'md'} onValueChange={val => handleBrandingChange('buttonStyle.borderRadius', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="none">None</SelectItem>
+                                                <SelectItem value="sm">Small</SelectItem>
+                                                <SelectItem value="base">Base</SelectItem>
+                                                <SelectItem value="md">Medium</SelectItem>
+                                                <SelectItem value="lg">Large</SelectItem>
+                                                <SelectItem value="xl">Extra Large</SelectItem>
+                                                <SelectItem value="full">Pill</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Button Size</Label>
+                                        <Select value={flow.branding?.buttonStyle?.size || 'medium'} onValueChange={val => handleBrandingChange('buttonStyle.size', val)}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="xs">Extra Small</SelectItem>
+                                                <SelectItem value="small">Small</SelectItem>
+                                                <SelectItem value="medium">Medium</SelectItem>
+                                                <SelectItem value="large">Large</SelectItem>
+                                                <SelectItem value="xl">Extra Large</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Layout & Spacing */}
+                            <div className="space-y-4">
+                                <Label className="text-sm font-medium flex items-center gap-2">
+                                    <Layout className="w-4 h-4" />
+                                    Layout & Spacing
+                                </Label>
+                                <div className="space-y-3">
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Form Width</Label>
+                                            <Select value={flow.branding?.formWidth || 'medium'} onValueChange={val => handleBrandingChange('formWidth', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="narrow">Narrow (400px)</SelectItem>
+                                                    <SelectItem value="small">Small (500px)</SelectItem>
+                                                    <SelectItem value="medium">Medium (600px)</SelectItem>
+                                                    <SelectItem value="large">Large (800px)</SelectItem>
+                                                    <SelectItem value="wide">Wide (1000px)</SelectItem>
+                                                    <SelectItem value="full">Full Width</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Field Spacing</Label>
+                                            <Select value={flow.branding?.fieldSpacing || 'medium'} onValueChange={val => handleBrandingChange('fieldSpacing', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="tight">Tight</SelectItem>
+                                                    <SelectItem value="compact">Compact</SelectItem>
+                                                    <SelectItem value="normal">Normal</SelectItem>
+                                                    <SelectItem value="medium">Medium</SelectItem>
+                                                    <SelectItem value="relaxed">Relaxed</SelectItem>
+                                                    <SelectItem value="loose">Loose</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Form Padding</Label>
+                                            <Select value={flow.branding?.formPadding || 'medium'} onValueChange={val => handleBrandingChange('formPadding', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="none">None</SelectItem>
+                                                    <SelectItem value="xs">Extra Small</SelectItem>
+                                                    <SelectItem value="small">Small</SelectItem>
+                                                    <SelectItem value="medium">Medium</SelectItem>
+                                                    <SelectItem value="large">Large</SelectItem>
+                                                    <SelectItem value="xl">Extra Large</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Border Radius</Label>
+                                            <Select value={flow.branding?.borderRadius || 'md'} onValueChange={val => handleBrandingChange('borderRadius', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="none">None</SelectItem>
+                                                    <SelectItem value="sm">Small</SelectItem>
+                                                    <SelectItem value="base">Base</SelectItem>
+                                                    <SelectItem value="md">Medium</SelectItem>
+                                                    <SelectItem value="lg">Large</SelectItem>
+                                                    <SelectItem value="xl">Extra Large</SelectItem>
+                                                    <SelectItem value="2xl">2X Large</SelectItem>
+                                                    <SelectItem value="full">Full (Pills)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Container Shadow</Label>
+                                            <Select value={flow.branding?.boxShadow || 'none'} onValueChange={val => handleBrandingChange('boxShadow', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="none">None</SelectItem>
+                                                    <SelectItem value="sm">Small</SelectItem>
+                                                    <SelectItem value="base">Base</SelectItem>
+                                                    <SelectItem value="md">Medium</SelectItem>
+                                                    <SelectItem value="lg">Large</SelectItem>
+                                                    <SelectItem value="xl">Extra Large</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-xs">Border Width</Label>
+                                            <Select value={flow.branding?.borderWidth || '0'} onValueChange={val => handleBrandingChange('borderWidth', val)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="0">None</SelectItem>
+                                                    <SelectItem value="1px">Thin (1px)</SelectItem>
+                                                    <SelectItem value="2px">Medium (2px)</SelectItem>
+                                                    <SelectItem value="4px">Thick (4px)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Advanced Styling */}
+                            <div className="space-y-4">
+                                <Label className="text-sm font-medium">Advanced Styling</Label>
+                                <div className="space-y-3">
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Custom CSS Classes</Label>
+                                        <Input 
+                                            value={flow.branding?.customClasses || ''} 
+                                            onChange={e => handleBrandingChange('customClasses', e.target.value)}
+                                            placeholder="my-custom-form elegant-style"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-xs">Custom CSS (Advanced)</Label>
+                                        <Textarea 
+                                            value={flow.branding?.customCSS || ''} 
+                                            onChange={e => handleBrandingChange('customCSS', e.target.value)}
+                                            placeholder=".my-form { box-shadow: 0 4px 6px rgba(0,0,0,0.1); }"
+                                            className="min-h-20 font-mono text-sm"
+                                        />
+                                    </div>
+                                </div>
                             </div>
                         </AccordionContent>
                     </AccordionItem>

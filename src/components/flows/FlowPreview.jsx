@@ -13,10 +13,15 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { getBrandingStyles } from '@/utils/brandingUtils';
 
 const FlowPreview = ({ flow }) => {
     const [currentStepIndex, setCurrentStepIndex] = useState(0);
     const [previewData, setPreviewData] = useState({});
+    
+    // Get comprehensive branding styles for consistency with PublicFlowRunner
+    const branding = flow.branding || {};
+    const brandingStyles = getBrandingStyles(branding);
     
     const currentStep = flow.steps[currentStepIndex];
     const progressPercentage = flow.steps.length > 0 ? ((currentStepIndex + 1) / flow.steps.length) * 100 : 0;

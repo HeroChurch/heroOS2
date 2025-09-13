@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { Loader2, CheckCircle } from 'lucide-react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
+import { getBrandingStyles } from '@/utils/brandingUtils';
 
 // FIX: Replace Deno backend code with a client-side placeholder for the Stripe public key.
 // This should be replaced with your actual Stripe publishable key.
@@ -21,6 +22,9 @@ const stripePromise = loadStripe('pk_test_51P3GSy20T6hGivD6Y8qfM0gZ7i1b1Y9a8d7e6
 const CheckoutForm = ({ flow, formData, client, setProcessing, setSuccess }) => {
     const stripe = useStripe();
     const elements = useElements();
+    
+    // Use centralized branding system instead of direct flow.branding access
+    const brandingStyles = getBrandingStyles(flow.branding || {});
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -71,22 +75,50 @@ const CheckoutForm = ({ flow, formData, client, setProcessing, setSuccess }) => 
         }
     };
 
-    const buttonStyle = flow.branding?.buttonStyle || {};
+    // Enhanced button style using comprehensive branding system
+    const buttonStyle = {
+        backgroundColor: flow.branding?.buttonStyle?.backgroundColor || flow.branding?.accentColor || '#3B82F6',
+        color: flow.branding?.buttonStyle?.textColor || '#FFFFFF',
+        borderRadius: brandingStyles.buttonRadius,
+        borderColor: flow.branding?.buttonStyle?.borderColor || 'transparent',
+        borderWidth: flow.branding?.buttonStyle?.borderWidth || '0',
+        borderStyle: 'solid',
+        fontFamily: brandingStyles.fontFamily,
+        ...brandingStyles.buttonSize,
+        fontWeight: flow.branding?.buttonStyle?.fontWeight || '500',
+        transition: 'all 0.2s ease'
+    };
+
+    // Card element container styling
+    const cardContainerStyle = {
+        padding: '0.75rem',
+        border: `1px solid ${brandingStyles.inputStyles.borderColor}`,
+        borderRadius: brandingStyles.inputStyles.borderRadius,
+        backgroundColor: brandingStyles.inputStyles.backgroundColor
+    };
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="p-3 border rounded-md">
-                <CardElement options={{ style: { base: { fontSize: '16px' } } }} />
+            <div style={cardContainerStyle}>
+                <CardElement 
+                    options={{ 
+                        style: { 
+                            base: { 
+                                fontSize: brandingStyles.inputStyles.fontSize,
+                                color: brandingStyles.inputStyles.color,
+                                fontFamily: brandingStyles.fontFamily
+                            } 
+                        } 
+                    }} 
+                />
             </div>
             <Button 
                 type="submit" 
                 disabled={!stripe || !client} 
-                className="w-full"
+                className="w-full transition-all duration-200 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-opacity-50"
                 style={{
-                    backgroundColor: buttonStyle.backgroundColor || '#3B82F6',
-                    color: buttonStyle.textColor || '#FFFFFF',
-                    borderRadius: buttonStyle.borderRadius || '0.375rem',
-                    fontSize: buttonStyle.fontSize || '1rem',
+                    ...buttonStyle,
+                    focusRingColor: flow.branding?.accentColor || '#3B82F6'
                 }}
             >
                 Submit Donation
@@ -100,15 +132,19 @@ const renderFieldByType = (fieldType, field, commonProps, fieldOptions) => {
     const fieldId = field.id;
     const fieldValue = commonProps.value;
     
+    // Extract style and className from commonProps
+    const { style: customStyle, className: customClassName, ...otherProps } = commonProps;
+    const baseClassName = customClassName || '';
+    
     switch (fieldType) {
         case 'textarea':
-            return <Textarea {...commonProps} />;
+            return <Textarea {...otherProps} style={customStyle} className={`${baseClassName} transition-colors`} />;
             
         case 'choice':
         case 'select':
             return (
                 <Select onValueChange={(val) => commonProps.onChange({ target: { value: val } })} value={fieldValue}>
-                    <SelectTrigger>
+                    <SelectTrigger style={customStyle} className={`${baseClassName} transition-colors`}>
                         <SelectValue placeholder={field.placeholder || "Select an option"} />
                     </SelectTrigger>
                     <SelectContent>
@@ -129,7 +165,7 @@ const renderFieldByType = (fieldType, field, commonProps, fieldOptions) => {
         case 'checkbox':
             const selectedValues = Array.isArray(fieldValue) ? fieldValue : (fieldValue ? fieldValue.split(',') : []);
             return (
-                <div className="space-y-2">
+                <div className="space-y-2" style={customStyle}>
                     {fieldOptions.map((opt, idx) => {
                         const optValue = typeof opt === 'string' ? opt : opt.value;
                         const optLabel = typeof opt === 'string' ? opt : opt.label;
@@ -150,7 +186,7 @@ const renderFieldByType = (fieldType, field, commonProps, fieldOptions) => {
                                         commonProps.onChange({ target: { value: newValues.join(',') } });
                                     }}
                                 />
-                                <Label htmlFor={`${fieldId}-${idx}`} className="text-sm">
+                                <Label htmlFor={`${fieldId}-${idx}`} className="text-sm" style={customStyle}>
                                     {optLabel}
                                 </Label>
                             </div>
@@ -164,6 +200,7 @@ const renderFieldByType = (fieldType, field, commonProps, fieldOptions) => {
                 <RadioGroup
                     value={fieldValue}
                     onValueChange={(val) => commonProps.onChange({ target: { value: val } })}
+                    style={customStyle}
                 >
                     {fieldOptions.map((opt, idx) => {
                         const optValue = typeof opt === 'string' ? opt : opt.value;
@@ -172,7 +209,7 @@ const renderFieldByType = (fieldType, field, commonProps, fieldOptions) => {
                         return (
                             <div key={idx} className="flex items-center space-x-2">
                                 <RadioGroupItem value={optValue} id={`${fieldId}-${idx}`} />
-                                <Label htmlFor={`${fieldId}-${idx}`} className="text-sm">
+                                <Label htmlFor={`${fieldId}-${idx}`} className="text-sm" style={customStyle}>
                                     {optLabel}
                                 </Label>
                             </div>
@@ -205,8 +242,10 @@ const renderFieldByType = (fieldType, field, commonProps, fieldOptions) => {
         case 'file_upload':
             return (
                 <Input
-                    {...commonProps}
+                    {...otherProps}
                     type="file"
+                    style={customStyle}
+                    className={`${baseClassName} transition-colors`}
                     onChange={(e) => {
                         const file = e.target.files[0];
                         commonProps.onChange({ target: { value: file ? file.name : '' } });
@@ -225,34 +264,34 @@ const renderFieldByType = (fieldType, field, commonProps, fieldOptions) => {
             );
             
         case 'date':
-            return <Input {...commonProps} type="date" />;
+            return <Input {...otherProps} type="date" style={customStyle} className={`${baseClassName} transition-colors`} />;
             
         case 'time':
-            return <Input {...commonProps} type="time" />;
+            return <Input {...otherProps} type="time" style={customStyle} className={`${baseClassName} transition-colors`} />;
             
         case 'datetime':
         case 'datetime-local':
-            return <Input {...commonProps} type="datetime-local" />;
+            return <Input {...otherProps} type="datetime-local" style={customStyle} className={`${baseClassName} transition-colors`} />;
             
         case 'email':
-            return <Input {...commonProps} type="email" />;
+            return <Input {...otherProps} type="email" style={customStyle} className={`${baseClassName} transition-colors`} />;
             
         case 'phone':
         case 'tel':
-            return <Input {...commonProps} type="tel" />;
+            return <Input {...otherProps} type="tel" style={customStyle} className={`${baseClassName} transition-colors`} />;
             
         case 'number':
-            return <Input {...commonProps} type="number" />;
+            return <Input {...otherProps} type="number" style={customStyle} className={`${baseClassName} transition-colors`} />;
             
         case 'url':
-            return <Input {...commonProps} type="url" />;
+            return <Input {...otherProps} type="url" style={customStyle} className={`${baseClassName} transition-colors`} />;
             
         case 'password':
-            return <Input {...commonProps} type="password" />;
+            return <Input {...otherProps} type="password" style={customStyle} className={`${baseClassName} transition-colors`} />;
             
         case 'text':
         default:
-            return <Input {...commonProps} type="text" />;
+            return <Input {...otherProps} type="text" style={customStyle} className={`${baseClassName} transition-colors`} />;
     }
 };
 
@@ -263,6 +302,8 @@ export default function PublicFlowRunner({ flow, client }) {
     const [fieldErrors, setFieldErrors] = useState({});
 
     const isPaymentFlow = flow.steps.some(step => step.fields.some(field => field.inputType === 'payment'));
+    const branding = flow.branding || {};
+    const brandingStyles = getBrandingStyles(branding);
 
     const handleChange = (fieldId, value) => {
         let updated = { ...formData, [fieldId]: value };
@@ -357,22 +398,114 @@ export default function PublicFlowRunner({ flow, client }) {
 
     if (isSuccess) {
         return (
-            <div className="text-center py-10">
-                <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                <h3 className="text-2xl font-bold">Thank You!</h3>
-                <p className="text-slate-600 mt-2">Your submission has been received.</p>
+            <div 
+                style={brandingStyles.containerStyles} 
+                className={`${brandingStyles.customClasses} min-h-screen flex items-center justify-center`}
+            >
+                {brandingStyles.customCSS && (
+                    <style dangerouslySetInnerHTML={{ __html: brandingStyles.customCSS }} />
+                )}
+                <div className="text-center py-10">
+                    <CheckCircle 
+                        className="w-16 h-16 mx-auto mb-4" 
+                        style={{ color: flow.branding?.accentColor || '#10B981' }} 
+                    />
+                    <h3 
+                        className={`${brandingStyles.headingSizeClass} font-bold`}
+                        style={{ 
+                            color: flow.branding?.secondaryColor || '#000000',
+                            fontFamily: brandingStyles.fontFamily
+                        }}
+                    >
+                        Thank You!
+                    </h3>
+                    <p 
+                        className="mt-2"
+                        style={{ 
+                            color: flow.branding?.accentColor || '#6B7280',
+                            fontFamily: brandingStyles.fontFamily
+                        }}
+                    >
+                        Your submission has been received.
+                    </p>
+                </div>
             </div>
         );
     }
     
-    const buttonStyle = flow.branding?.buttonStyle || {};
-
+    // Enhanced button style using comprehensive branding system
+    const buttonStyle = {
+        backgroundColor: flow.branding?.buttonStyle?.backgroundColor || flow.branding?.accentColor || '#3B82F6',
+        color: flow.branding?.buttonStyle?.textColor || '#FFFFFF',
+        borderRadius: brandingStyles.buttonRadius,
+        borderColor: flow.branding?.buttonStyle?.borderColor || 'transparent',
+        borderWidth: flow.branding?.buttonStyle?.borderWidth || '0',
+        borderStyle: 'solid',
+        fontFamily: brandingStyles.fontFamily,
+        ...brandingStyles.buttonSize,
+        fontWeight: flow.branding?.buttonStyle?.fontWeight || '500',
+        transition: 'all 0.2s ease',
+        ':hover': {
+            opacity: 0.9,
+            transform: 'translateY(-1px)'
+        }
+    };
+    
     return (
-        <form onSubmit={isPaymentFlow ? (e) => e.preventDefault() : handleGenericSubmit} className="space-y-6">
+        <div 
+            style={brandingStyles.containerStyles} 
+            className={`${brandingStyles.customClasses} min-h-screen transition-all duration-300`}
+            data-flow-theme={flow.branding?.theme || 'default'}
+        >
+            {brandingStyles.customCSS && (
+                <style dangerouslySetInnerHTML={{ __html: brandingStyles.customCSS }} />
+            )}
+            
+            {/* Enhanced Logo Section with comprehensive positioning */}
+            {flow.branding?.logoUrl && (
+                <div 
+                    className={`mb-8`}
+                    style={{
+                        textAlign: brandingStyles.logoPosition,
+                        marginBottom: flow.branding?.logoMarginBottom || '2rem'
+                    }}
+                >
+                    <img 
+                        src={flow.branding.logoUrl} 
+                        alt={flow.branding.logoAlt || "Logo"} 
+                        style={{ 
+                            height: brandingStyles.logoSize,
+                            width: 'auto',
+                            maxWidth: '100%',
+                            borderRadius: flow.branding?.logoBorderRadius || '0',
+                            boxShadow: flow.branding?.logoShadow || 'none',
+                            opacity: flow.branding?.logoOpacity || 1
+                        }}
+                        className="inline-block transition-all duration-200 hover:opacity-90"
+                    />
+                </div>
+            )}
+            
+            <form 
+                onSubmit={isPaymentFlow ? (e) => e.preventDefault() : handleGenericSubmit} 
+                className="space-y-6"
+                style={{ gap: brandingStyles.fieldSpacing }}
+            >
             {flow.steps.map(step => (
                 <div key={step.id}>
-                    {step.label && <h3 className="text-xl font-semibold mb-4">{step.label}</h3>}
-                    <div className="space-y-4">
+                    {step.label && (
+                        <h3 
+                            className={`${brandingStyles.headingSizeClass} font-semibold mb-4`}
+                            style={{ 
+                                color: flow.branding?.accentColor || flow.branding?.secondaryColor || '#000000',
+                                textAlign: brandingStyles.textAlign,
+                                fontFamily: brandingStyles.fontFamily
+                            }}
+                        >
+                            {step.label}
+                        </h3>
+                    )}
+                    <div className="space-y-4" style={{ gap: brandingStyles.fieldSpacing }}>
                         {step.fields.map(field => {
                             if (field.inputType === 'payment') return null; // Handled separately
                             
@@ -389,24 +522,75 @@ export default function PublicFlowRunner({ flow, client }) {
                             };
 
                             return (
-                                <div key={field.id} className="space-y-2">
-                                    <Label htmlFor={field.id}>
+                                <div key={field.id} className="space-y-2" style={{ marginBottom: brandingStyles.fieldSpacing }}>
+                                    <Label 
+                                        htmlFor={field.id}
+                                        className={brandingStyles.labelStyles.fontWeight || 'font-medium'}
+                                        style={{
+                                            ...brandingStyles.labelStyles,
+                                            display: 'block'
+                                        }}
+                                    >
                                         {field.label}
-                                        {field.required && <span className="text-red-500 ml-1">*</span>}
+                                        {field.required && (
+                                            <span 
+                                                className="ml-1"
+                                                style={{ color: flow.branding?.errorColor || '#EF4444' }}
+                                            >
+                                                *
+                                            </span>
+                                        )}
                                     </Label>
-                                    {renderFieldByType(fieldType, field, commonProps, fieldOptions)}
+                                    {renderFieldByType(fieldType, field, {
+                                        ...commonProps,
+                                        style: {
+                                            ...brandingStyles.inputStyles,
+                                            width: '100%',
+                                            focusRingColor: flow.branding?.accentColor || '#3B82F6'
+                                        },
+                                        className: `w-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-opacity-50`,
+                                        'data-field-type': fieldType
+                                    }, fieldOptions)}
                                     {fieldErrors[field.id] && (
-                                        <Alert className="mt-1">
-                                            <AlertDescription className="text-sm text-red-600">
+                                        <Alert 
+                                            className="mt-1" 
+                                            style={{ 
+                                                borderColor: flow.branding?.errorColor || '#EF4444',
+                                                borderRadius: brandingStyles.borderRadius
+                                            }}
+                                        >
+                                            <AlertDescription 
+                                                className="text-sm"
+                                                style={{ 
+                                                    color: flow.branding?.errorColor || '#EF4444',
+                                                    fontFamily: brandingStyles.fontFamily
+                                                }}
+                                            >
                                                 {fieldErrors[field.id]}
                                             </AlertDescription>
                                         </Alert>
                                     )}
                                     {field.id === 'amount' && formData.coverFees === 'Yes' && (
-                                        <p className="text-sm text-slate-500">Total with fees: ${formData.amountWithFees}</p>
+                                        <p 
+                                            className="text-sm" 
+                                            style={{ 
+                                                color: flow.branding?.accentColor || '#6B7280',
+                                                fontFamily: brandingStyles.fontFamily
+                                            }}
+                                        >
+                                            Total with fees: ${formData.amountWithFees}
+                                        </p>
                                     )}
-                                    {field.description && (
-                                        <p className="text-xs text-slate-500">{field.description}</p>
+                                    {field.helpText && (
+                                        <p 
+                                            className="text-xs" 
+                                            style={{ 
+                                                color: flow.branding?.accentColor || '#6B7280',
+                                                fontFamily: brandingStyles.fontFamily
+                                            }}
+                                        >
+                                            {field.helpText}
+                                        </p>
                                     )}
                                 </div>
                             );
@@ -425,17 +609,14 @@ export default function PublicFlowRunner({ flow, client }) {
                 <Button 
                     type="submit" 
                     disabled={isProcessing} 
-                    className="w-full"
-                    style={{
-                        backgroundColor: buttonStyle.backgroundColor || '#3B82F6',
-                        color: buttonStyle.textColor || '#FFFFFF',
-                        borderRadius: buttonStyle.borderRadius || '0.375rem',
-                        fontSize: buttonStyle.fontSize || '1rem',
-                    }}
+                    className="w-full transition-all duration-200 hover:opacity-90"
+                    style={buttonStyle}
                 >
-                    {isProcessing ? <Loader2 className="animate-spin" /> : 'Submit'}
+                    {isProcessing ? <Loader2 className="animate-spin mr-2" /> : null}
+                    {isProcessing ? 'Processing...' : 'Submit'}
                 </Button>
             )}
-        </form>
+            </form>
+        </div>
     );
 }
