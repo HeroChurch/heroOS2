@@ -52,13 +52,18 @@ import {
   Play,
   Upload,
   Mouse,
-  Code
+  Code,
+  Bot,
+  User as UserIcon,
+  Sliders
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createPageUrl } from '@/utils';
 import QRCodeGenerator from '@/components/common/QRCodeGenerator';
 import ConversationalFlowRunner from '@/components/flows/ConversationalFlowRunner';
 import FlowPreview from '@/components/flows/FlowPreview';
+import AvatarCustomization from '@/components/flows/AvatarCustomization';
+import MessagingCustomization from '@/components/flows/MessagingCustomization';
 import { demoFlows } from '@/data/demoFlows';
 import { formatDistanceToNow } from 'date-fns';
 import {
