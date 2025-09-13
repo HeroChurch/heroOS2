@@ -4,6 +4,7 @@ import { Client, Flow } from '@/api/entities';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Loader2, Church } from 'lucide-react';
 import PublicFlowRunner from '../components/flows/PublicFlowRunner';
+import { getDemoFlowById, demoClient } from '@/data/demoFlows';
 
 export default function PublicFlowPage() {
     const [client, setClient] = useState(null);
@@ -24,6 +25,16 @@ export default function PublicFlowPage() {
 
         const loadData = async () => {
             try {
+                // First try to get demo flow
+                const demoFlow = getDemoFlowById(flowId);
+                if (demoFlow) {
+                    setFlow(demoFlow);
+                    setClient(demoClient);
+                    setIsLoading(false);
+                    return;
+                }
+
+                // Fallback to API for real flows
                 const flowData = await Flow.get(flowId);
                 if (!flowData || !flowData.client_id) {
                     throw new Error("Invalid Flow or Client configuration.");
