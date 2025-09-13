@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Save, Loader2 } from 'lucide-react';
 
-export default function LegacySyncSettings({ client, onUpdate, onClose }) {
+export default function GivingPlatformConnect({ client, onUpdate, onClose }) {
     const [isSaving, setIsSaving] = useState(false);
     const [integrationsConfig, setIntegrationsConfig] = useState({
         tithely: { api_key: '' },
@@ -45,7 +45,7 @@ export default function LegacySyncSettings({ client, onUpdate, onClose }) {
                     ...integrationsConfig
                 }
             });
-            toast.success("Legacy settings saved successfully!");
+            toast.success("Giving platform settings saved successfully!");
             onUpdate(); // Refresh data on the main page
             onClose(); // Close the dialog
         } catch (error) {
@@ -58,9 +58,9 @@ export default function LegacySyncSettings({ client, onUpdate, onClose }) {
     return (
         <DialogContent>
             <DialogHeader>
-                <DialogTitle>Legacy Sync Settings</DialogTitle>
+                <DialogTitle>Giving Platform Connect</DialogTitle>
                 <DialogDescription>
-                    Connect to Tithe.ly or Pushpay/CCB to sync donations manually. HeroGive via Stripe Connect is the recommended primary solution.
+                    Connect to Tithe.ly or Pushpay/CCB to sync donations manually. HeroGive via Stripe is the recommended primary solution.
                 </DialogDescription>
             </DialogHeader>
             <div className="py-4 space-y-6">

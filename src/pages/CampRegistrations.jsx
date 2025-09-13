@@ -25,10 +25,14 @@ import {
   XCircle,
   Clock,
   AlertTriangle,
-  Mail
+  Mail,
+  Share2,
+  QrCode,
+  Plus
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { exportCampRegistrations } from '@/api/functions';
+import CampShareDialog from '../components/camps/CampShareDialog';
 
 const statusColors = {
   pending_approval: 'bg-yellow-100 text-yellow-800',
@@ -67,6 +71,8 @@ export default function CampRegistrationsPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [selectedRegistration, setSelectedRegistration] = useState(null);
   const [showDetails, setShowDetails] = useState(false);
+  const [selectedCampForShare, setSelectedCampForShare] = useState(null);
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -213,6 +219,18 @@ export default function CampRegistrationsPage() {
           <p className="text-muted-foreground mt-1">
             View and manage all participant registrations for your camps and mission trips.
           </p>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            onClick={() => {
+              // In a full implementation, this would open a camp creation dialog
+              alert('Camp creation functionality would open here');
+            }}
+            className="gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Create Camp
+          </Button>
         </div>
       </div>
 
@@ -465,6 +483,54 @@ export default function CampRegistrationsPage() {
         </CardContent>
       </Card>
 
+      {/* Camp Sharing Section */}
+      {camps.length > 0 && (
+        <Card className="border-0 shadow-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Share2 className="w-5 h-5" />
+              Share Camp Registration Forms
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Generate QR codes and embed codes for each camp registration form
+            </p>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {camps.map(camp => (
+                <Card key={camp.id} className="border border-slate-200">
+                  <CardContent className="p-4">
+                    <div className="space-y-3">
+                      <div>
+                        <h4 className="font-medium text-slate-900">{camp.name}</h4>
+                        <p className="text-sm text-slate-500">{camp.location}</p>
+                        <p className="text-sm text-slate-500">
+                          {camp.start_date && format(new Date(camp.start_date), 'MMM d, yyyy')}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedCampForShare(camp);
+                            setIsShareOpen(true);
+                          }}
+                          className="flex-1 gap-1"
+                        >
+                          <QrCode className="w-4 h-4" />
+                          Share
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Registration Details Dialog */}
       <Dialog open={showDetails} onOpenChange={setShowDetails}>
         <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
@@ -475,6 +541,18 @@ export default function CampRegistrationsPage() {
           </DialogHeader>
           {selectedRegistration && (
             <RegistrationDetailsView registration={selectedRegistration} camp={camps.find(c => c.id === selectedRegistration.camp_id)} />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Camp Share Dialog */}
+      <Dialog open={isShareOpen} onOpenChange={setIsShareOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Share {selectedCampForShare?.name}</DialogTitle>
+          </DialogHeader>
+          {selectedCampForShare && (
+            <CampShareDialog camp={selectedCampForShare} />
           )}
         </DialogContent>
       </Dialog>
