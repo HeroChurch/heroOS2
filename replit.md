@@ -31,6 +31,14 @@ A comprehensive React-based church management system built with Vite, featuring 
   - Plan Your Visit page (rebuilt with comprehensive demo data)
 - **Technical approach**: Implemented consistent demo data pattern to eliminate authentication dependencies while maintaining full UI functionality
 
+### AI Features Implementation
+- **✅ OpenAI Integration**: Implemented real Agent SDK with OpenAI GPT-5 model integration
+- **✅ AI Studio**: Added functional agent on/off toggle for church administrators with proper state management
+- **✅ AI Content Generator**: Enhanced with YouTube/Vimeo video URL processing and auto-transcription using Kevin's specialized sermon prompts
+- **✅ Bible Reading Plan Generator**: Fixed with proper OpenAI integration, improved JSON parsing, and passage schema normalization
+- **✅ UI Improvements**: Fixed agent title display bug and added proper close button to Bible plan dialog
+- **Technical details**: Uses agentSDK.invoke() with church-specific prompts, includes demo transcription capabilities for development/testing
+
 ## Tech Stack
 - **Frontend**: React 18 + Vite 6
 - **UI Framework**: Radix UI + Tailwind CSS + Shadcn/ui
