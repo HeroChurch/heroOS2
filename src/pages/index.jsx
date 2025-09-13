@@ -326,8 +326,6 @@ const PAGES = {
     
     PublicBaptismSignUp: PublicBaptismSignUp,
     
-    PastorScheduling: PastorScheduling,
-    
     PublicMeetingScheduler: PublicMeetingScheduler,
     
     LiveStreamChat: LiveStreamChat,
