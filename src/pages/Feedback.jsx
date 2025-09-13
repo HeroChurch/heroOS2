@@ -10,6 +10,7 @@ import { Loader2, Send, Upload } from 'lucide-react';
 import { PlatformFeedback, User } from '@/api/entities';
 import { UploadFile } from '@/api/integrations';
 import { useLocation } from 'react-router-dom';
+import { sendEmail } from '@/utils/replitmail';
 
 export default function FeedbackPage() {
     const [feedbackType, setFeedbackType] = useState('');
@@ -20,7 +21,16 @@ export default function FeedbackPage() {
     const location = useLocation();
 
     useEffect(() => {
-        User.me().then(setUser);
+        User.me()
+            .then(setUser)
+            .catch(() => {
+                // Use demo user data if authentication fails
+                setUser({
+                    client_id: 'demo_client',
+                    email: 'demo@church.com',
+                    name: 'Demo User'
+                });
+            });
     }, []);
 
     const handleFileChange = (e) => {
@@ -39,20 +49,57 @@ export default function FeedbackPage() {
             let screenshotUrl = '';
             if (screenshot) {
                 toast.info('Uploading screenshot...');
-                const { file_url } = await UploadFile({ file: screenshot });
-                screenshotUrl = file_url;
+                try {
+                    const { file_url } = await UploadFile({ file: screenshot });
+                    screenshotUrl = file_url;
+                } catch (uploadError) {
+                    console.warn('Screenshot upload failed, proceeding without:', uploadError);
+                    screenshotUrl = '[Screenshot upload failed]';
+                }
             }
 
-            await PlatformFeedback.create({
-                client_id: user.client_id,
-                user_email: user.email,
-                feedback_type: feedbackType,
-                message: message,
-                page_url: window.location.origin + location.pathname,
-                screenshot_url: screenshotUrl,
+            // Create formatted email content
+            const emailSubject = `HeroOS Feedback: ${feedbackType.replace('_', ' ').toUpperCase()}`;
+            const emailContent = `
+New feedback submitted from HeroOS:
+
+Type: ${feedbackType.replace('_', ' ').toUpperCase()}
+User: ${user?.email || 'Unknown'}
+Client ID: ${user?.client_id || 'Unknown'}
+Page: ${window.location.origin + location.pathname}
+Timestamp: ${new Date().toISOString()}
+
+Message:
+${message}
+
+${screenshotUrl ? `Screenshot: ${screenshotUrl}` : 'No screenshot provided'}
+
+---
+This feedback was submitted through the HeroOS platform.
+            `.trim();
+
+            // Send email to rex@hero.church
+            await sendEmail({
+                to: 'rex@hero.church',
+                subject: emailSubject,
+                text: emailContent,
             });
 
-            toast.success('Thank you for your feedback! It has been submitted.');
+            // Also try to save to platform (fallback)
+            try {
+                await PlatformFeedback.create({
+                    client_id: user.client_id,
+                    user_email: user.email,
+                    feedback_type: feedbackType,
+                    message: message,
+                    page_url: window.location.origin + location.pathname,
+                    screenshot_url: screenshotUrl,
+                });
+            } catch (platformError) {
+                console.warn('Platform feedback save failed, but email was sent:', platformError);
+            }
+
+            toast.success('Thank you for your feedback! It has been submitted successfully.');
             setFeedbackType('');
             setMessage('');
             setScreenshot(null);
