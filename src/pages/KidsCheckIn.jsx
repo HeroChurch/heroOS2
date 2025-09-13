@@ -17,7 +17,10 @@ import {
   Phone, 
   AlertTriangle,
   Clock,
-  MapPin
+  MapPin,
+  Upload,
+  Camera,
+  Loader2
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -32,6 +35,8 @@ export default function KidsCheckInPage() {
     parent_name: '',
     parent_phone: '',
     parent_email: '',
+    parent_picture: '',
+    parent_id_picture: '',
     emergency_contact_name: '',
     emergency_contact_phone: '',
     campus: '',
@@ -47,6 +52,8 @@ export default function KidsCheckInPage() {
       }
     ]
   });
+
+  const [isCheckingPhone, setIsCheckingPhone] = useState(false);
 
   const urlParams = new URLSearchParams(window.location.search);
   const clientId = urlParams.get('client_id');
@@ -78,6 +85,43 @@ export default function KidsCheckInPage() {
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    
+    // Check for existing parent data when phone number is entered
+    if (field === 'parent_phone' && value.length >= 10) {
+      checkExistingParent(value);
+    }
+  };
+
+  const checkExistingParent = async (phoneNumber) => {
+    if (!clientId) return;
+    
+    setIsCheckingPhone(true);
+    try {
+      // Look for previous check-ins with this phone number
+      const existingCheckIns = await KidsCheckIn.filter({ 
+        client_id: clientId, 
+        parent_phone: phoneNumber 
+      }, '-check_in_date', 1);
+      
+      if (existingCheckIns.length > 0) {
+        const lastCheckIn = existingCheckIns[0];
+        // Auto-populate parent information
+        setFormData(prev => ({
+          ...prev,
+          parent_name: lastCheckIn.parent_name || prev.parent_name,
+          parent_email: lastCheckIn.parent_email || prev.parent_email,
+          parent_picture: lastCheckIn.parent_picture || prev.parent_picture,
+          parent_id_picture: lastCheckIn.parent_id_picture || prev.parent_id_picture,
+          emergency_contact_name: lastCheckIn.emergency_contact_name || prev.emergency_contact_name,
+          emergency_contact_phone: lastCheckIn.emergency_contact_phone || prev.emergency_contact_phone,
+          campus: lastCheckIn.campus || prev.campus
+        }));
+      }
+    } catch (error) {
+      console.error('Failed to check existing parent data:', error);
+    } finally {
+      setIsCheckingPhone(false);
+    }
   };
 
   const handleChildChange = (index, field, value) => {
@@ -164,6 +208,8 @@ export default function KidsCheckInPage() {
         parent_name: formData.parent_name,
         parent_phone: formData.parent_phone,
         parent_email: formData.parent_email,
+        parent_picture: formData.parent_picture,
+        parent_id_picture: formData.parent_id_picture,
         emergency_contact_name: formData.emergency_contact_name,
         emergency_contact_phone: formData.emergency_contact_phone,
         children: childrenWithRooms,
@@ -304,13 +350,18 @@ export default function KidsCheckInPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="parent_phone">Phone Number *</Label>
-                    <Input
-                      id="parent_phone"
-                      type="tel"
-                      required
-                      value={formData.parent_phone}
-                      onChange={(e) => handleInputChange('parent_phone', e.target.value)}
-                    />
+                    <div className="relative">
+                      <Input
+                        id="parent_phone"
+                        type="tel"
+                        required
+                        value={formData.parent_phone}
+                        onChange={(e) => handleInputChange('parent_phone', e.target.value)}
+                      />
+                      {isCheckingPhone && (
+                        <Loader2 className="absolute right-3 top-3 h-4 w-4 animate-spin text-blue-500" />
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -322,6 +373,71 @@ export default function KidsCheckInPage() {
                     value={formData.parent_email}
                     onChange={(e) => handleInputChange('parent_email', e.target.value)}
                   />
+                </div>
+
+                {/* Parent Picture Upload */}
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="parent_picture">Parent Picture</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="parent_picture"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            // In a real app, you'd upload this file and get a URL back
+                            handleInputChange('parent_picture', URL.createObjectURL(file));
+                          }
+                        }}
+                        className="hidden"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => document.getElementById('parent_picture').click()}
+                        className="w-full gap-2"
+                      >
+                        <Camera className="w-4 h-4" />
+                        Upload Parent Photo
+                      </Button>
+                    </div>
+                    {formData.parent_picture && (
+                      <img src={formData.parent_picture} alt="Parent" className="w-20 h-20 object-cover rounded-lg border" />
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="parent_id_picture">Parent ID Picture</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="parent_id_picture"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            // In a real app, you'd upload this file and get a URL back
+                            handleInputChange('parent_id_picture', URL.createObjectURL(file));
+                          }
+                        }}
+                        className="hidden"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => document.getElementById('parent_id_picture').click()}
+                        className="w-full gap-2"
+                      >
+                        <Upload className="w-4 h-4" />
+                        Upload ID Photo
+                      </Button>
+                    </div>
+                    {formData.parent_id_picture && (
+                      <img src={formData.parent_id_picture} alt="Parent ID" className="w-20 h-20 object-cover rounded-lg border" />
+                    )}
+                  </div>
                 </div>
 
                 {/* Campus Selection */}
