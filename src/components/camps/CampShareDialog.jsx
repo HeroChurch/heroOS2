@@ -1,16 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { createPageUrl } from '@/utils';
-import { Copy, Download, Code } from 'lucide-react';
+import { Copy, Download, Code, Settings } from 'lucide-react';
 import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import QRCodeGenerator from '../common/QRCodeGenerator';
 
 export default function CampShareDialog({ camp }) {
+  const [showQRGenerator, setShowQRGenerator] = useState(false);
   const publicUrl = `${window.location.origin}${createPageUrl(`CampRegistrationDemo?camp_id=${camp.id}`)}`;
-  
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(publicUrl)}&ecc=H`;
   
   const embedCode = `<iframe src="${publicUrl}" style="border:0; width:100%; height:800px;" allowpaymentrequest></iframe>`;
 
@@ -19,20 +20,30 @@ export default function CampShareDialog({ camp }) {
     toast.success(`${type} copied to clipboard!`);
   };
 
+  // Simple QR code preview using the same service for preview only
+  const qrCodePreviewUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(publicUrl)}&ecc=H`;
+
   return (
     <div className="space-y-6 p-4">
       <div className="text-center">
         <h3 className="font-semibold mb-2">Camp Registration QR Code</h3>
         <p className="text-sm text-slate-500 mb-4">Scan this code to go to the registration page.</p>
-        <div className="flex justify-center">
-          <img src={qrCodeUrl} alt="Camp Registration QR Code" className="rounded-lg shadow-md" />
+        <div className="flex justify-center mb-4">
+          <img src={qrCodePreviewUrl} alt="Camp Registration QR Code" className="rounded-lg shadow-md" />
         </div>
-        <a href={qrCodeUrl} download={`camp-qr-${camp.id}.png`}>
-          <Button variant="outline" className="mt-4 gap-2">
-            <Download className="w-4 h-4" />
-            Download QR Code
-          </Button>
-        </a>
+        <Dialog open={showQRGenerator} onOpenChange={setShowQRGenerator}>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="gap-2">
+              <Settings className="w-4 h-4" />
+              Customize & Download QR Code
+            </Button>
+          </DialogTrigger>
+          <QRCodeGenerator 
+            url={publicUrl}
+            pageId={`camp-${camp.id}`}
+            initialLogoUrl={null}
+          />
+        </Dialog>
       </div>
 
       <div className="space-y-2">
