@@ -9,6 +9,7 @@ import { Loader2, Upload, X, Plus, Trash2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { UploadFile } from '@/api/integrations';
+import { toast } from 'sonner';
 
 export default function MinistryForm({ isOpen, onClose, ministry, onSave }) {
     const [formData, setFormData] = useState({});
@@ -62,8 +63,10 @@ export default function MinistryForm({ isOpen, onClose, ministry, onSave }) {
             try {
                 const { file_url } = await UploadFile({ file });
                 setFormData(prev => ({ ...prev, logo_url: file_url }));
+                toast.success('Logo uploaded successfully!');
             } catch (error) {
                 console.error('Upload failed:', error);
+                toast.error('Failed to upload logo. Please try again.');
             } finally {
                 setIsUploading(false);
             }
@@ -101,8 +104,16 @@ export default function MinistryForm({ isOpen, onClose, ministry, onSave }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSaving(true);
-        await onSave(formData);
-        setIsSaving(false);
+        try {
+            await onSave(formData);
+            toast.success('Ministry saved successfully!');
+            onClose();
+        } catch (error) {
+            console.error('Failed to save ministry:', error);
+            toast.error('Failed to save ministry. Please try again.');
+        } finally {
+            setIsSaving(false);
+        }
     };
     
     if (!isOpen) return null;
@@ -357,10 +368,10 @@ export default function MinistryForm({ isOpen, onClose, ministry, onSave }) {
                     </div>
 
                     <DialogFooter>
-                        <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+                        <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>Cancel</Button>
                         <Button type="submit" disabled={isSaving}>
                             {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            Save Ministry
+                            {isSaving ? 'Saving...' : 'Save Ministry'}
                         </Button>
                     </DialogFooter>
                 </form>

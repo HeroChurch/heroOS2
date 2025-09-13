@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { UploadFile } from '@/api/integrations';
 import { Client } from '@/api/entities';
 import { Upload, Settings, Palette, Code, Calendar, Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import ColorPicker from '../customization/ColorPicker';
 import { format } from 'date-fns';
 import BaptismFormPreview from './BaptismFormPreview'; // Added import for Live Preview
@@ -35,6 +36,7 @@ export default function BaptismConfig({ client, onUpdate, onCancel }) {
     ...client.baptism_config
   });
   const [isUploading, setIsUploading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [newDate, setNewDate] = useState('');
   const [newDateCampus, setNewDateCampus] = useState('');
 
@@ -79,13 +81,18 @@ export default function BaptismConfig({ client, onUpdate, onCancel }) {
   };
 
   const handleSave = async () => {
+    setIsSaving(true);
     try {
       await Client.update(client.id, {
         baptism_config: config
       });
+      toast.success('Baptism configuration saved successfully!');
       onUpdate();
     } catch (error) {
       console.error('Failed to save config:', error);
+      toast.error('Failed to save baptism configuration. Please try again.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -445,8 +452,8 @@ export default function BaptismConfig({ client, onUpdate, onCancel }) {
           <Button variant="outline" onClick={onCancel}>
             Cancel
           </Button>
-          <Button onClick={handleSave} className="bg-blue-600 hover:bg-blue-700">
-            Save Configuration
+          <Button onClick={handleSave} disabled={isSaving} className="bg-blue-600 hover:bg-blue-700">
+            {isSaving ? 'Saving...' : 'Save Configuration'}
           </Button>
         </div>
       </div>
