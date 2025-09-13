@@ -32,6 +32,39 @@ export const demoFlows = [
         textColor: '#FFFFFF',
         borderRadius: '6px'
       }
+    },
+    conversationSettings: {
+      assistantAvatar: {
+        type: 'preset',
+        value: 'friendly-guide',
+        customUrl: null
+      },
+      assistantName: 'Church Greeter',
+      assistantRole: 'Visitor Guide',
+      greetingMessage: 'Welcome! I\'m here to help you plan your visit to our church.',
+      messageTone: 'friendly',
+      avatarStyle: {
+        shape: 'round',
+        size: 'medium',
+        borderColor: '#3B82F6',
+        borderWidth: 2
+      },
+      userAvatarStyle: {
+        shape: 'round',
+        size: 'medium',
+        fallbackColor: '#6B7280'
+      },
+      customPrompts: {
+        continuePrompt: 'Please continue when you\'re ready.',
+        completionMessage: 'Thank you! We\'re excited to welcome you.',
+        errorMessage: 'I\'m sorry, could you please try that again?'
+      },
+      conversationFlow: {
+        showProgressIndicator: true,
+        enableTypingIndicator: true,
+        responseDelay: 800,
+        autoAdvance: false
+      }
     }
   },
   {
@@ -85,6 +118,39 @@ export const demoFlows = [
         backgroundColor: '#059669',
         textColor: '#FFFFFF',
         borderRadius: '8px'
+      }
+    },
+    conversationSettings: {
+      assistantAvatar: {
+        type: 'preset',
+        value: 'pastor-guide',
+        customUrl: null
+      },
+      assistantName: 'Pastor Sarah',
+      assistantRole: 'Membership Coordinator',
+      greetingMessage: 'Hello! I\'m Pastor Sarah, and I\'m here to help you become part of our church family.',
+      messageTone: 'professional',
+      avatarStyle: {
+        shape: 'round',
+        size: 'large',
+        borderColor: '#059669',
+        borderWidth: 2
+      },
+      userAvatarStyle: {
+        shape: 'round',
+        size: 'medium',
+        fallbackColor: '#6B7280'
+      },
+      customPrompts: {
+        continuePrompt: 'Would you like to continue?',
+        completionMessage: 'Thank you for your interest in joining us! We\'ll be in touch soon.',
+        errorMessage: 'I apologize, but I need you to clarify that response.'
+      },
+      conversationFlow: {
+        showProgressIndicator: true,
+        enableTypingIndicator: true,
+        responseDelay: 1000,
+        autoAdvance: false
       }
     }
   },
@@ -152,6 +218,39 @@ export const demoFlows = [
         backgroundColor: '#D97706',
         textColor: '#FFFFFF',
         borderRadius: '6px'
+      }
+    },
+    conversationSettings: {
+      assistantAvatar: {
+        type: 'preset',
+        value: 'volunteer-coordinator',
+        customUrl: null
+      },
+      assistantName: 'Volunteer Team',
+      assistantRole: 'Volunteer Coordinator',
+      greetingMessage: 'Thank you for your heart to serve! Let\'s find the perfect ministry match for you.',
+      messageTone: 'friendly',
+      avatarStyle: {
+        shape: 'round',
+        size: 'medium',
+        borderColor: '#D97706',
+        borderWidth: 2
+      },
+      userAvatarStyle: {
+        shape: 'round',
+        size: 'medium',
+        fallbackColor: '#6B7280'
+      },
+      customPrompts: {
+        continuePrompt: 'Ready for the next step?',
+        completionMessage: 'Wonderful! Your heart to serve is truly appreciated.',
+        errorMessage: 'Could you help me understand that better?'
+      },
+      conversationFlow: {
+        showProgressIndicator: true,
+        enableTypingIndicator: true,
+        responseDelay: 700,
+        autoAdvance: false
       }
     }
   },

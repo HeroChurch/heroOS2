@@ -30,6 +30,77 @@ import {
 } from 'lucide-react';
 import { getBrandingStyles } from '@/utils/brandingUtils';
 
+// Avatar component that supports custom images and presets
+const ConversationAvatar = ({ avatar, avatarStyle = {}, name, isUser = false }) => {
+  const size = avatarStyle.size === 'small' ? 32 : avatarStyle.size === 'large' ? 48 : avatarStyle.size === 'xl' ? 56 : 40;
+  const className = `w-8 h-8 flex items-center justify-center flex-shrink-0 overflow-hidden ${
+    avatarStyle.shape === 'square' ? 'rounded-none' : 
+    avatarStyle.shape === 'rounded' ? 'rounded-lg' : 'rounded-full'
+  }`;
+  
+  const style = {
+    width: `${size}px`,
+    height: `${size}px`,
+    border: avatarStyle.borderWidth ? `${avatarStyle.borderWidth}px solid ${avatarStyle.borderColor || '#3B82F6'}` : undefined,
+    backgroundColor: isUser ? (avatarStyle.fallbackColor || '#6B7280') : '#3B82F6'
+  };
+
+  // For user avatars, always show fallback
+  if (isUser) {
+    return (
+      <div className={className} style={style}>
+        <User className="w-4 h-4 text-white" />
+      </div>
+    );
+  }
+
+  // For assistant avatars, check for custom image or preset
+  if (avatar?.type === 'custom' && avatar.customUrl) {
+    return (
+      <div className={className} style={style}>
+        <img 
+          src={avatar.customUrl} 
+          alt={name || 'Assistant'}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    );
+  }
+  
+  if (avatar?.type === 'preset' && avatar.value) {
+    // Map preset values to avatar URLs - using DiceBear API for consistent avatars
+    const presetUrls = {
+      'friendly-guide': 'https://api.dicebear.com/7.x/personas/svg?seed=guide&backgroundColor=3B82F6',
+      'pastor-guide': 'https://api.dicebear.com/7.x/personas/svg?seed=pastor&backgroundColor=059669',
+      'volunteer-coordinator': 'https://api.dicebear.com/7.x/personas/svg?seed=volunteer&backgroundColor=D97706',
+      'youth-leader': 'https://api.dicebear.com/7.x/personas/svg?seed=youth&backgroundColor=7C3AED',
+      'family-minister': 'https://api.dicebear.com/7.x/personas/svg?seed=family&backgroundColor=16A34A',
+      'senior-pastor': 'https://api.dicebear.com/7.x/personas/svg?seed=senior&backgroundColor=1E40AF',
+      'welcome-team': 'https://api.dicebear.com/7.x/personas/svg?seed=welcome&backgroundColor=EA580C',
+      'church-assistant': 'https://api.dicebear.com/7.x/personas/svg?seed=assistant&backgroundColor=A21CAF'
+    };
+    
+    const avatarUrl = presetUrls[avatar.value] || presetUrls['friendly-guide'];
+    
+    return (
+      <div className={className} style={style}>
+        <img 
+          src={avatarUrl} 
+          alt={name || 'Assistant'}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    );
+  }
+  
+  // Fallback to Bot icon
+  return (
+    <div className={className} style={style}>
+      <Bot className="w-4 h-4 text-white" />
+    </div>
+  );
+};
+
 // Typing indicator component
 const TypingIndicator = ({ branding }) => {
   const brandingStyles = getBrandingStyles(branding || {});
