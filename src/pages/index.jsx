@@ -242,6 +242,8 @@ import Surveys from "./Surveys";
 
 import ChatbotAnalytics from "./ChatbotAnalytics";
 
+import PlanYourVisit from "./PlanYourVisit";
+
 import { BrowserRouter as Router, Route, Routes, useLocation, Navigate } from 'react-router-dom';
 
 const PAGES = {
@@ -485,6 +487,8 @@ const PAGES = {
     Surveys: Surveys,
     
     ChatbotAnalytics: ChatbotAnalytics,
+    
+    PlanYourVisit: PlanYourVisit,
     
 }
 
@@ -756,6 +760,8 @@ function PagesContent() {
                 <Route path="/Surveys" element={<Surveys />} />
                 
                 <Route path="/ChatbotAnalytics" element={<ChatbotAnalytics />} />
+                
+                <Route path="/PlanYourVisit" element={<PlanYourVisit />} />
                 
             </Routes>
         </Layout>
