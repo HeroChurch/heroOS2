@@ -34,73 +34,140 @@ export default function PublicPlanYourVisit() {
                 };
                 setClient(demoClient);
                 
-                // Create demo flow data for Plan Your Visit
+                // Enhanced demo flow with comprehensive field types for testing
                 const demoFlow = {
-                    id: 'demo-flow',
-                    name: 'Plan Your Visit',
+                    id: 'enhanced-demo-flow',
+                    name: 'Plan Your Visit - Field Type Test',
                     type: 'form',
-                    steps: [{
-                        id: 'step_1',
-                        label: 'Plan Your Visit',
-                        fields: [
-                            {
-                                id: 'full_name',
-                                label: 'Full Name',
-                                inputType: 'text',
-                                required: true,
-                                placeholder: 'Enter your full name'
-                            },
-                            {
-                                id: 'email',
-                                label: 'Email Address',
-                                inputType: 'email',
-                                required: true,
-                                placeholder: 'Enter your email'
-                            },
-                            {
-                                id: 'phone',
-                                label: 'Phone Number',
-                                inputType: 'tel',
-                                required: false,
-                                placeholder: 'Enter your phone number'
-                            },
-                            {
-                                id: 'visit_date',
-                                label: 'When would you like to visit?',
-                                inputType: 'select',
-                                required: true,
-                                options: [
-                                    { value: 'this_sunday', label: 'This Sunday' },
-                                    { value: 'next_sunday', label: 'Next Sunday' },
-                                    { value: 'other', label: 'Other Date' }
-                                ]
-                            },
-                            {
-                                id: 'service_time',
-                                label: 'Preferred Service Time',
-                                inputType: 'select',
-                                required: true,
-                                options: [
-                                    { value: '9am', label: '9:00 AM Service' },
-                                    { value: '11am', label: '11:00 AM Service' }
-                                ]
-                            },
-                            {
-                                id: 'family_size',
-                                label: 'How many people will be attending?',
-                                inputType: 'number',
-                                required: false,
-                                placeholder: 'Number of attendees'
-                            },
-                            {
-                                id: 'special_needs',
-                                label: 'Any special needs or questions?',
-                                inputType: 'textarea',
-                                required: false,
-                                placeholder: 'Let us know how we can better serve you'
-                            }
-                        ]
-                    }],
+                    steps: [
+                        {
+                            id: 'step_1',
+                            label: 'Personal Information',
+                            fields: [
+                                {
+                                    id: 'full_name',
+                                    label: 'Full Name',
+                                    inputType: 'text',
+                                    required: true,
+                                    placeholder: 'Enter your full name'
+                                },
+                                {
+                                    id: 'email',
+                                    label: 'Email Address',
+                                    inputType: 'email',
+                                    required: true,
+                                    placeholder: 'Enter your email'
+                                },
+                                {
+                                    id: 'phone',
+                                    label: 'Phone Number',
+                                    inputType: 'phone',
+                                    required: false,
+                                    placeholder: 'Enter your phone number'
+                                },
+                                {
+                                    id: 'birthdate',
+                                    label: 'Birth Date (optional)',
+                                    inputType: 'date',
+                                    required: false
+                                }
+                            ]
+                        },
+                        {
+                            id: 'step_2',
+                            label: 'Visit Preferences',
+                            fields: [
+                                {
+                                    id: 'visit_date',
+                                    label: 'When would you like to visit?',
+                                    inputType: 'choice',
+                                    required: true,
+                                    options: [
+                                        'This Sunday',
+                                        'Next Sunday',
+                                        'Other Date'
+                                    ]
+                                },
+                                {
+                                    id: 'service_time',
+                                    label: 'Preferred Service Time',
+                                    inputType: 'choice',
+                                    required: true,
+                                    options: [
+                                        '9:00 AM Service',
+                                        '11:00 AM Service',
+                                        '6:00 PM Service'
+                                    ]
+                                },
+                                {
+                                    id: 'interests',
+                                    label: 'What are you interested in? (Select all that apply)',
+                                    inputType: 'multi-choice',
+                                    required: false,
+                                    options: [
+                                        'Worship Service',
+                                        'Kids Ministry',
+                                        'Youth Programs',
+                                        'Small Groups',
+                                        'Community Service',
+                                        'Bible Study'
+                                    ]
+                                },
+                                {
+                                    id: 'family_size',
+                                    label: 'How many people will be attending?',
+                                    inputType: 'number',
+                                    required: false,
+                                    placeholder: 'Number of attendees'
+                                }
+                            ]
+                        },
+                        {
+                            id: 'step_3',
+                            label: 'Experience & Feedback',
+                            fields: [
+                                {
+                                    id: 'church_experience',
+                                    label: 'How familiar are you with our church?',
+                                    inputType: 'radio',
+                                    required: false,
+                                    options: [
+                                        'First time visitor',
+                                        'Been a few times',
+                                        'Regular attender',
+                                        'Member'
+                                    ]
+                                },
+                                {
+                                    id: 'expectation_rating',
+                                    label: 'How excited are you about your visit?',
+                                    inputType: 'rating',
+                                    required: false,
+                                    description: 'Rate your excitement level from 1 to 5 stars'
+                                },
+                                {
+                                    id: 'special_needs',
+                                    label: 'Any special needs or questions?',
+                                    inputType: 'textarea',
+                                    required: false,
+                                    placeholder: 'Let us know how we can better serve you',
+                                    description: 'Please share any accessibility needs, questions about our services, or other ways we can help make your visit comfortable'
+                                },
+                                {
+                                    id: 'contact_preference',
+                                    label: 'How would you prefer to be contacted?',
+                                    inputType: 'choice',
+                                    required: false,
+                                    options: [
+                                        'Email',
+                                        'Phone call',
+                                        'Text message',
+                                        'No contact needed'
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
                     branding: {
                         primaryColor: '#2563eb',
                         secondaryColor: '#64748b',
@@ -148,7 +215,7 @@ export default function PublicPlanYourVisit() {
                             <Church className="w-12 h-12 mx-auto text-slate-400 mb-4" />
                         )}
                         <CardTitle className="text-2xl font-bold">{client?.name || 'Welcome'}</CardTitle>
-                        <CardDescription>We're excited to have you join us!</CardDescription>
+                        <CardDescription>Enhanced Field Type Test - Testing all supported field types</CardDescription>
                     </CardHeader>
                     <CardContent className="p-6">
                         {error ? (

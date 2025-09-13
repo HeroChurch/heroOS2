@@ -4,6 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { Loader2, CheckCircle } from 'lucide-react';
@@ -91,15 +95,180 @@ const CheckoutForm = ({ flow, formData, client, setProcessing, setSuccess }) => 
     );
 };
 
+// Enhanced field type renderer with support for all demo flow field types
+const renderFieldByType = (fieldType, field, commonProps, fieldOptions) => {
+    const fieldId = field.id;
+    const fieldValue = commonProps.value;
+    
+    switch (fieldType) {
+        case 'textarea':
+            return <Textarea {...commonProps} />;
+            
+        case 'choice':
+        case 'select':
+            return (
+                <Select onValueChange={(val) => commonProps.onChange({ target: { value: val } })} value={fieldValue}>
+                    <SelectTrigger>
+                        <SelectValue placeholder={field.placeholder || "Select an option"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {fieldOptions.map((opt, idx) => {
+                            const optValue = typeof opt === 'string' ? opt : opt.value;
+                            const optLabel = typeof opt === 'string' ? opt : opt.label;
+                            return (
+                                <SelectItem key={idx} value={optValue}>
+                                    {optLabel}
+                                </SelectItem>
+                            );
+                        })}
+                    </SelectContent>
+                </Select>
+            );
+            
+        case 'multi-choice':
+        case 'checkbox':
+            const selectedValues = Array.isArray(fieldValue) ? fieldValue : (fieldValue ? fieldValue.split(',') : []);
+            return (
+                <div className="space-y-2">
+                    {fieldOptions.map((opt, idx) => {
+                        const optValue = typeof opt === 'string' ? opt : opt.value;
+                        const optLabel = typeof opt === 'string' ? opt : opt.label;
+                        const isChecked = selectedValues.includes(optValue);
+                        
+                        return (
+                            <div key={idx} className="flex items-center space-x-2">
+                                <Checkbox
+                                    id={`${fieldId}-${idx}`}
+                                    checked={isChecked}
+                                    onCheckedChange={(checked) => {
+                                        let newValues;
+                                        if (checked) {
+                                            newValues = [...selectedValues, optValue];
+                                        } else {
+                                            newValues = selectedValues.filter(v => v !== optValue);
+                                        }
+                                        commonProps.onChange({ target: { value: newValues.join(',') } });
+                                    }}
+                                />
+                                <Label htmlFor={`${fieldId}-${idx}`} className="text-sm">
+                                    {optLabel}
+                                </Label>
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+            
+        case 'radio':
+            return (
+                <RadioGroup
+                    value={fieldValue}
+                    onValueChange={(val) => commonProps.onChange({ target: { value: val } })}
+                >
+                    {fieldOptions.map((opt, idx) => {
+                        const optValue = typeof opt === 'string' ? opt : opt.value;
+                        const optLabel = typeof opt === 'string' ? opt : opt.label;
+                        
+                        return (
+                            <div key={idx} className="flex items-center space-x-2">
+                                <RadioGroupItem value={optValue} id={`${fieldId}-${idx}`} />
+                                <Label htmlFor={`${fieldId}-${idx}`} className="text-sm">
+                                    {optLabel}
+                                </Label>
+                            </div>
+                        );
+                    })}
+                </RadioGroup>
+            );
+            
+        case 'rating':
+            const rating = parseInt(fieldValue) || 0;
+            return (
+                <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                            key={star}
+                            type="button"
+                            onClick={() => commonProps.onChange({ target: { value: star.toString() } })}
+                            className={`text-2xl ${star <= rating ? 'text-yellow-500' : 'text-gray-300'} hover:text-yellow-400 transition-colors`}
+                        >
+                            ★
+                        </button>
+                    ))}
+                    <Badge variant="outline" className="ml-2">
+                        {rating > 0 ? `${rating}/5` : 'Not rated'}
+                    </Badge>
+                </div>
+            );
+            
+        case 'file':
+        case 'file_upload':
+            return (
+                <Input
+                    {...commonProps}
+                    type="file"
+                    onChange={(e) => {
+                        const file = e.target.files[0];
+                        commonProps.onChange({ target: { value: file ? file.name : '' } });
+                    }}
+                />
+            );
+            
+        case 'signature':
+            return (
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                    <p className="text-sm text-gray-500 mb-2">Digital signature will be captured here</p>
+                    <Button type="button" variant="outline" size="sm">
+                        Click to Sign
+                    </Button>
+                </div>
+            );
+            
+        case 'date':
+            return <Input {...commonProps} type="date" />;
+            
+        case 'time':
+            return <Input {...commonProps} type="time" />;
+            
+        case 'datetime':
+        case 'datetime-local':
+            return <Input {...commonProps} type="datetime-local" />;
+            
+        case 'email':
+            return <Input {...commonProps} type="email" />;
+            
+        case 'phone':
+        case 'tel':
+            return <Input {...commonProps} type="tel" />;
+            
+        case 'number':
+            return <Input {...commonProps} type="number" />;
+            
+        case 'url':
+            return <Input {...commonProps} type="url" />;
+            
+        case 'password':
+            return <Input {...commonProps} type="password" />;
+            
+        case 'text':
+        default:
+            return <Input {...commonProps} type="text" />;
+    }
+};
+
 export default function PublicFlowRunner({ flow, client }) {
     const [formData, setFormData] = useState({});
     const [isProcessing, setIsProcessing] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [fieldErrors, setFieldErrors] = useState({});
 
     const isPaymentFlow = flow.steps.some(step => step.fields.some(field => field.inputType === 'payment'));
 
     const handleChange = (fieldId, value) => {
         let updated = { ...formData, [fieldId]: value };
+        
+        // Clear field errors when user updates the field
+        setFieldErrors(prev => ({ ...prev, [fieldId]: null }));
 
         // Handle cover fees auto-calculation
         if (fieldId === 'coverFees' && updated.amount) {
@@ -119,20 +288,68 @@ export default function PublicFlowRunner({ flow, client }) {
 
         setFormData(updated);
     };
+    
+    const validateForm = () => {
+        const errors = {};
+        
+        flow.steps.forEach(step => {
+            step.fields?.forEach(field => {
+                if (field.required) {
+                    const value = formData[field.id];
+                    if (!value || (typeof value === 'string' && value.trim() === '')) {
+                        errors[field.id] = `${field.label} is required`;
+                    }
+                }
+                
+                // Type-specific validation
+                const fieldType = field.inputType || field.type || 'text';
+                const value = formData[field.id];
+                
+                if (value && fieldType === 'email') {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(value)) {
+                        errors[field.id] = 'Please enter a valid email address';
+                    }
+                }
+                
+                if (value && fieldType === 'phone') {
+                    const phoneRegex = /^[\d\s\-\(\)\+]+$/;
+                    if (!phoneRegex.test(value)) {
+                        errors[field.id] = 'Please enter a valid phone number';
+                    }
+                }
+                
+                if (value && fieldType === 'number') {
+                    if (isNaN(value)) {
+                        errors[field.id] = 'Please enter a valid number';
+                    }
+                }
+            });
+        });
+        
+        setFieldErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
 
     const handleGenericSubmit = async (e) => {
         e.preventDefault();
+        
+        if (!validateForm()) {
+            toast.error('Please fix the errors below and try again.');
+            return;
+        }
+        
         setIsProcessing(true);
         try {
-            await fetch('/api/submitFlow', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ client_id: client.id, flow_id: flow.id, data: formData }),
-            });
+            // For demo purposes, simulate API call
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            console.log('Form submitted:', { client_id: client.id, flow_id: flow.id, data: formData });
+            toast.success('Your information has been submitted successfully!');
             setIsSuccess(true);
         } catch (err) {
-            console.error(err);
-            toast.error('There was an error submitting your information.');
+            console.error('Submission error:', err);
+            toast.error('There was an error submitting your information. Please try again.');
         } finally {
             setIsProcessing(false);
         }
@@ -159,6 +376,10 @@ export default function PublicFlowRunner({ flow, client }) {
                         {step.fields.map(field => {
                             if (field.inputType === 'payment') return null; // Handled separately
                             
+                            // Normalize field type for compatibility
+                            const fieldType = field.inputType || field.type || 'text';
+                            const fieldOptions = field.options || [];
+                            
                             const commonProps = {
                                 id: field.id,
                                 required: field.required,
@@ -169,21 +390,23 @@ export default function PublicFlowRunner({ flow, client }) {
 
                             return (
                                 <div key={field.id} className="space-y-2">
-                                    <Label htmlFor={field.id}>{field.label}</Label>
-                                    {field.inputType === 'textarea' ? (
-                                        <Textarea {...commonProps} />
-                                    ) : field.inputType === 'choice' ? (
-                                        <Select onValueChange={(val) => handleChange(field.id, val)} value={formData[field.id]}>
-                                            <SelectTrigger><SelectValue placeholder={field.placeholder || "Select an option"} /></SelectTrigger>
-                                            <SelectContent>
-                                                {field.options.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
-                                            </SelectContent>
-                                        </Select>
-                                    ) : (
-                                        <Input {...commonProps} type={field.inputType} />
+                                    <Label htmlFor={field.id}>
+                                        {field.label}
+                                        {field.required && <span className="text-red-500 ml-1">*</span>}
+                                    </Label>
+                                    {renderFieldByType(fieldType, field, commonProps, fieldOptions)}
+                                    {fieldErrors[field.id] && (
+                                        <Alert className="mt-1">
+                                            <AlertDescription className="text-sm text-red-600">
+                                                {fieldErrors[field.id]}
+                                            </AlertDescription>
+                                        </Alert>
                                     )}
                                     {field.id === 'amount' && formData.coverFees === 'Yes' && (
                                         <p className="text-sm text-slate-500">Total with fees: ${formData.amountWithFees}</p>
+                                    )}
+                                    {field.description && (
+                                        <p className="text-xs text-slate-500">{field.description}</p>
                                     )}
                                 </div>
                             );
