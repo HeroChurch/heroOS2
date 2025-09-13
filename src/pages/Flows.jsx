@@ -29,7 +29,7 @@ const demoFlows = [
       fields: [
         { id: 'name', label: 'Full Name', inputType: 'text' },
         { id: 'email', label: 'Email', inputType: 'email' },
-        { id: 'phone', label: 'Phone', inputType: 'tel' },
+        { id: 'phone', label: 'Phone', inputType: 'phone' },
         { id: 'visit_date', label: 'Preferred Visit Date', inputType: 'choice' },
         { id: 'service_time', label: 'Service Time', inputType: 'choice' },
         { id: 'family_size', label: 'Group Size', inputType: 'number' },
@@ -53,7 +53,7 @@ const demoFlows = [
         fields: [
           { id: 'full_name', label: 'Full Name', inputType: 'text' },
           { id: 'email', label: 'Email Address', inputType: 'email' },
-          { id: 'phone', label: 'Phone Number', inputType: 'tel' },
+          { id: 'phone', label: 'Phone Number', inputType: 'phone' },
           { id: 'address', label: 'Address', inputType: 'textarea' },
           { id: 'birthdate', label: 'Birth Date', inputType: 'date' }
         ]
@@ -96,10 +96,10 @@ const demoFlows = [
         fields: [
           { id: 'full_name', label: 'Full Name', inputType: 'text' },
           { id: 'email', label: 'Email Address', inputType: 'email' },
-          { id: 'phone', label: 'Phone Number', inputType: 'tel' },
+          { id: 'phone', label: 'Phone Number', inputType: 'phone' },
           { id: 'address', label: 'Home Address', inputType: 'textarea' },
           { id: 'emergency_contact', label: 'Emergency Contact', inputType: 'text' },
-          { id: 'emergency_phone', label: 'Emergency Contact Phone', inputType: 'tel' }
+          { id: 'emergency_phone', label: 'Emergency Contact Phone', inputType: 'phone' }
         ]
       },
       {
@@ -128,9 +128,9 @@ const demoFlows = [
         fields: [
           { id: 'background_check_consent', label: 'Background Check Consent', inputType: 'choice' },
           { id: 'reference1_name', label: 'Reference 1 Name', inputType: 'text' },
-          { id: 'reference1_phone', label: 'Reference 1 Phone', inputType: 'tel' },
+          { id: 'reference1_phone', label: 'Reference 1 Phone', inputType: 'phone' },
           { id: 'reference2_name', label: 'Reference 2 Name', inputType: 'text' },
-          { id: 'reference2_phone', label: 'Reference 2 Phone', inputType: 'tel' },
+          { id: 'reference2_phone', label: 'Reference 2 Phone', inputType: 'phone' },
           { id: 'additional_info', label: 'Additional Information', inputType: 'textarea' }
         ]
       }
@@ -204,7 +204,7 @@ const demoFlows = [
         fields: [
           { id: 'full_name', label: 'Full Name', inputType: 'text' },
           { id: 'email', label: 'Email Address', inputType: 'email' },
-          { id: 'phone', label: 'Phone Number', inputType: 'tel' },
+          { id: 'phone', label: 'Phone Number', inputType: 'phone' },
           { id: 'age_group', label: 'Age Group', inputType: 'choice' }
         ]
       },
