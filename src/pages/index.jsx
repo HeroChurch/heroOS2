@@ -236,6 +236,12 @@ import ConnectionButtonSettings from "./ConnectionButtonSettings";
 
 import ChatbotTraining from "./ChatbotTraining";
 
+import PollsQuizzes from "./PollsQuizzes";
+
+import Surveys from "./Surveys";
+
+import ChatbotAnalytics from "./ChatbotAnalytics";
+
 import { BrowserRouter as Router, Route, Routes, useLocation, Navigate } from 'react-router-dom';
 
 const PAGES = {
@@ -475,6 +481,12 @@ const PAGES = {
     ConnectionButtonSettings: ConnectionButtonSettings,
     
     ChatbotTraining: ChatbotTraining,
+    
+    PollsQuizzes: PollsQuizzes,
+    
+    Surveys: Surveys,
+    
+    ChatbotAnalytics: ChatbotAnalytics,
     
 }
 
@@ -740,6 +752,12 @@ function PagesContent() {
                 <Route path="/ConnectionButtonSettings" element={<ConnectionButtonSettings />} />
                 
                 <Route path="/ChatbotTraining" element={<ChatbotTraining />} />
+                
+                <Route path="/PollsQuizzes" element={<PollsQuizzes />} />
+                
+                <Route path="/Surveys" element={<Surveys />} />
+                
+                <Route path="/ChatbotAnalytics" element={<ChatbotAnalytics />} />
                 
             </Routes>
         </Layout>
