@@ -7,8 +7,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { InvokeLLM, UploadFile } from '@/api/integrations';
+import { agentSDK } from '@/agents';
 import ReactMarkdown from 'react-markdown';
-import { Loader2, Sparkles, Wand2, Clipboard, FileUp, Library, FileVideo, Image as ImageIcon, Trash2 } from 'lucide-react';
+import { Loader2, Sparkles, Wand2, Clipboard, FileUp, Library, FileVideo, Image as ImageIcon, Trash2, Link, Mic } from 'lucide-react';
 import MediaAssetBrowser from '../components/social/MediaAssetBrowser';
 
 const contentTemplates = [
@@ -31,6 +32,9 @@ export default function AIContentGenerator() {
     const [mediaFiles, setMediaFiles] = useState([]);
     const [isUploading, setIsUploading] = useState(false);
     const [isBrowserOpen, setIsBrowserOpen] = useState(false);
+    const [videoUrl, setVideoUrl] = useState('');
+    const [isTranscribing, setIsTranscribing] = useState(false);
+    const [transcriptionText, setTranscriptionText] = useState('');
 
     const handleGenerate = async () => {
         if (!template || !topic) {
@@ -83,6 +87,103 @@ export default function AIContentGenerator() {
 
     const removeMediaFile = (index) => {
         setMediaFiles(prev => prev.filter((_, i) => i !== index));
+    };
+
+    // Parse video URL to extract video ID and create embed URL
+    const parseVideoUrl = (url) => {
+        // YouTube URL patterns
+        const youtubeRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+        const youtubeMatch = url.match(youtubeRegex);
+        
+        if (youtubeMatch) {
+            return {
+                platform: 'youtube',
+                videoId: youtubeMatch[1],
+                embedUrl: `https://www.youtube.com/embed/${youtubeMatch[1]}`,
+                apiUrl: `https://www.youtube.com/watch?v=${youtubeMatch[1]}`
+            };
+        }
+
+        // Vimeo URL patterns
+        const vimeoRegex = /(?:vimeo\.com\/)(?:.*#|.*\/|.*=)?([0-9]+)/;
+        const vimeoMatch = url.match(vimeoRegex);
+        
+        if (vimeoMatch) {
+            return {
+                platform: 'vimeo',
+                videoId: vimeoMatch[1],
+                embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}`,
+                apiUrl: `https://vimeo.com/${vimeoMatch[1]}`
+            };
+        }
+
+        return null;
+    };
+
+    const handleVideoUrlAdd = async () => {
+        if (!videoUrl.trim()) {
+            toast.error("Please enter a video URL");
+            return;
+        }
+
+        const videoInfo = parseVideoUrl(videoUrl);
+        if (!videoInfo) {
+            toast.error("Please enter a valid YouTube or Vimeo URL");
+            return;
+        }
+
+        // Add video to media files
+        const videoFile = {
+            url: videoInfo.embedUrl,
+            name: `${videoInfo.platform} Video (${videoInfo.videoId})`,
+            type: 'video',
+            platform: videoInfo.platform,
+            videoId: videoInfo.videoId
+        };
+
+        setMediaFiles(prev => [...prev, videoFile]);
+        setVideoUrl('');
+        toast.success("Video added successfully");
+    };
+
+    const handleAutoTranscribe = async () => {
+        if (mediaFiles.length === 0) {
+            toast.error("Please add some media files first");
+            return;
+        }
+
+        setIsTranscribing(true);
+        try {
+            // Kevin's prompt for sermon transcription and editing
+            const kevinsPrompt = `You are a sermon transcription and editing specialist for church ministry. 
+
+Your task is to:
+1. Clean up and format sermon transcripts for readability
+2. Remove filler words, false starts, and unclear speech patterns
+3. Add proper punctuation and paragraph breaks
+4. Create clear section headings for main points
+5. Generate a brief summary and key takeaways
+6. Extract memorable quotes and scripture references
+7. Maintain the pastor's authentic voice and theological message
+
+Focus on clarity, theological accuracy, and making the content accessible for study materials, newsletters, or online sharing.
+
+Please analyze the provided media content and create a well-formatted transcript with the improvements listed above.`;
+
+            const response = await agentSDK.invoke(kevinsPrompt, {
+                systemPrompt: `You are a sermon transcriber and editor specializing in church ministry content. Clean up transcripts while preserving the pastor's authentic voice and theological accuracy.`,
+                temperature: 0.3,
+                maxTokens: 2500
+            });
+
+            setTranscriptionText(response.response);
+            toast.success("Auto-transcription completed with Kevin's specialized prompts!");
+        } catch (error) {
+            console.error('Transcription error:', error);
+            toast.error("Failed to auto-transcribe. Please try again.");
+        } finally {
+            setIsTranscribing(false);
+        }
     };
 
     return (
@@ -176,6 +277,58 @@ export default function AIContentGenerator() {
                                         Select from Library
                                     </Button>
                                 </div>
+                                
+                                {/* Video URL Input */}
+                                <div className="space-y-2">
+                                    <Label className="text-sm font-medium">Add YouTube/Vimeo Video</Label>
+                                    <div className="flex gap-2">
+                                        <Input
+                                            placeholder="https://youtube.com/watch?v=... or https://vimeo.com/..."
+                                            value={videoUrl}
+                                            onChange={(e) => setVideoUrl(e.target.value)}
+                                            className="flex-1"
+                                        />
+                                        <Button onClick={handleVideoUrlAdd} variant="outline" size="sm">
+                                            <Link className="w-4 h-4 mr-1"/>
+                                            Add
+                                        </Button>
+                                    </div>
+                                </div>
+
+                                {/* Auto-Transcribe Button */}
+                                {mediaFiles.length > 0 && (
+                                    <Button 
+                                        onClick={handleAutoTranscribe} 
+                                        disabled={isTranscribing}
+                                        variant="outline" 
+                                        className="w-full"
+                                    >
+                                        {isTranscribing ? <Loader2 className="w-4 h-4 mr-2 animate-spin"/> : <Mic className="w-4 h-4 mr-2"/>}
+                                        Auto-Transcribe with Kevin's Prompt
+                                    </Button>
+                                )}
+
+                                {/* Transcription Results */}
+                                {transcriptionText && (
+                                    <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-md">
+                                        <Label className="text-sm font-medium text-green-800">Transcription Result:</Label>
+                                        <div className="mt-2 text-sm text-green-700 max-h-32 overflow-y-auto">
+                                            {transcriptionText.substring(0, 200)}...
+                                        </div>
+                                        <Button 
+                                            variant="ghost" 
+                                            size="sm" 
+                                            className="mt-2"
+                                            onClick={() => {
+                                                navigator.clipboard.writeText(transcriptionText);
+                                                toast.success('Transcription copied to clipboard!');
+                                            }}
+                                        >
+                                            <Clipboard className="w-4 h-4 mr-1"/>
+                                            Copy Full Transcription
+                                        </Button>
+                                    </div>
+                                )}
                                 <div className="space-y-2">
                                     {mediaFiles.map((file, index) => (
                                         <div key={index} className="flex items-center justify-between text-sm p-2 bg-slate-50 rounded-md">
