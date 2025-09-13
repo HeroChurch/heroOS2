@@ -39,27 +39,65 @@ export default function BiblePlanForm({ plan, onSave, onCancel }) {
         }
         setIsGenerating(true);
         try {
-            const conversation = agentSDK.createConversation({ agent_name: "reading_plan_creator" });
-            const response = await agentSDK.addMessage(conversation, {
-                role: "user",
-                content: `Prompt: "${aiPrompt}". Based on this prompt, generate the JSON for the 'readings' array and also suggest a suitable number for 'duration_days'. Your entire response should be a single minified JSON object with two keys: "readings" and "duration_days".`
+            const biblePrompt = `Create a biblical reading plan based on this request: "${aiPrompt}"
+
+You are a biblical scholar and pastor creating a structured Bible reading plan. 
+
+Generate a JSON response with exactly this structure:
+{
+  "readings": [
+    {
+      "day": 1,
+      "passages": [{"reference": "Genesis 1:1-31"}],
+      "theme": "Creation",
+      "reflection_question": "How does God's creative power inspire you today?"
+    }
+  ],
+  "duration_days": 14
+}
+
+Requirements:
+- Each reading should have 1-3 biblical passages
+- Include engaging reflection questions for spiritual growth
+- Provide meaningful daily themes
+- Use proper biblical references (Book Chapter:Verse-Verse)
+- Make the plan practical for daily devotional reading
+- Ensure theological accuracy and spiritual depth
+
+Only return valid JSON with no additional text or formatting.`;
+
+            const response = await agentSDK.invoke(biblePrompt, {
+                systemPrompt: `You are a biblical scholar and pastor specialized in creating structured Bible reading plans. Generate accurate biblical references and meaningful spiritual content for church ministries.`,
+                temperature: 0.7,
+                maxTokens: 2000
             });
 
-            // The agent's response is the last message in the conversation.
-            const agentResponse = response.messages[response.messages.length - 1];
-            const content = agentResponse.content;
-            
             // Clean up the response to get valid JSON
-            const jsonString = content.replace(/```json\n|```/g, '').trim();
+            let jsonString = response.response.replace(/```json\n?|```\n?/g, '').trim();
+            
+            // Find JSON content if wrapped in other text
+            const jsonMatch = jsonString.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+                jsonString = jsonMatch[0];
+            }
+            
             const parsedContent = JSON.parse(jsonString);
 
             if (parsedContent.readings && parsedContent.duration_days) {
+                // Ensure proper structure
+                const validReadings = parsedContent.readings.map((reading, index) => ({
+                    day: reading.day || (index + 1),
+                    passages: reading.passages || [{ reference: 'Genesis 1:1' }],
+                    theme: reading.theme || '',
+                    reflection_question: reading.reflection_question || ''
+                }));
+
                 setCurrentPlan(prev => ({
                     ...prev,
-                    readings: parsedContent.readings,
+                    readings: validReadings,
                     duration_days: parsedContent.duration_days
                 }));
-                toast.success("AI generated the reading plan!");
+                toast.success("AI generated your Bible reading plan!");
             } else {
                 throw new Error("AI response was not in the expected format.");
             }
@@ -128,7 +166,13 @@ export default function BiblePlanForm({ plan, onSave, onCancel }) {
         <Dialog open={true} onOpenChange={onCancel}>
             <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>{currentPlan.id ? 'Edit' : 'Create'} Bible Reading Plan</DialogTitle>
+                    <div className="flex items-center justify-between">
+                        <DialogTitle>{currentPlan.id ? 'Edit' : 'Create'} Bible Reading Plan</DialogTitle>
+                        <DialogClose className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                            <X className="h-4 w-4" />
+                            <span className="sr-only">Close</span>
+                        </DialogClose>
+                    </div>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="p-4 border rounded-lg bg-blue-50 border-blue-200">
