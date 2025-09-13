@@ -7,6 +7,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Alert } from '@/components/ui/alert';
 import { 
   Settings, 
   QrCode, 
@@ -42,7 +48,11 @@ import {
   MoreHorizontal,
   Route,
   Target,
-  Zap
+  Zap,
+  Play,
+  Upload,
+  Mouse,
+  Code
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createPageUrl } from '@/utils';
@@ -212,7 +222,7 @@ const AnalyticsOverview = ({ analytics }) => (
 );
 
 // Enhanced Flow Configuration Template Library
-const FlowTemplateLibrary = ({ onSelectTemplate }) => {
+const FlowTemplateLibrary = ({ onSelectTemplate, videos = [] }) => {
   const flowTemplates = [
     {
       id: 'template_visit_basic',
@@ -224,6 +234,7 @@ const FlowTemplateLibrary = ({ onSelectTemplate }) => {
       icon: '👋',
       preview: {
         name: 'Plan Your Visit - Basic',
+        header_video: videos.find(v => v.type === 'welcome')?.id || null,
         steps: [
           {
             id: 'step1',
@@ -298,48 +309,106 @@ const FlowTemplateLibrary = ({ onSelectTemplate }) => {
 };
 
 // Enhanced Flow Preview Modal
-const FlowPreviewModal = ({ isOpen, onClose, flow, mode = 'traditional' }) => (
-  <Dialog open={isOpen} onOpenChange={onClose}>
-    <DialogContent className="max-w-6xl h-[80vh] flex flex-col">
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-          <Eye className="w-5 h-5" />
-          Flow Preview: {flow?.name}
-        </DialogTitle>
-        <div className="flex items-center gap-2">
-          <Button
-            variant={mode === 'traditional' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => {}}
-          >
-            Traditional Form
-          </Button>
-          <Button
-            variant={mode === 'conversational' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => {}}
-          >
-            Conversational
-          </Button>
-        </div>
-      </DialogHeader>
-      <div className="flex-1 overflow-hidden">
-        {flow && (
-          <div className="h-full flex items-center justify-center bg-slate-50 rounded-lg">
-            {mode === 'conversational' ? (
-              <ConversationalFlowRunner 
-                flow={flow} 
-                client={{ name: 'Demo Church', branding: flow.branding }} 
-              />
-            ) : (
-              <FlowPreview flow={flow} />
-            )}
+const FlowPreviewModal = ({ isOpen, onClose, flow, mode = 'traditional', onModeChange, videos = [] }) => {
+  // Find the header video if one is configured
+  const headerVideo = flow?.header_video ? videos.find(v => v.id === flow.header_video) : null;
+  
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-6xl h-[80vh] flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Eye className="w-5 h-5" />
+            Flow Preview: {flow?.name}
+          </DialogTitle>
+          <div className="flex items-center gap-2">
+            <Button
+              variant={mode === 'traditional' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => onModeChange?.('traditional')}
+            >
+              <ClipboardList className="w-4 h-4 mr-2" />
+              Traditional Form
+            </Button>
+            <Button
+              variant={mode === 'conversational' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => onModeChange?.('conversational')}
+            >
+              <MessageSquare className="w-4 h-4 mr-2" />
+              Conversational
+            </Button>
           </div>
-        )}
-      </div>
-    </DialogContent>
-  </Dialog>
-);
+        </DialogHeader>
+        <div className="flex-1 overflow-auto">
+          {flow && (
+            <div className="h-full p-4">
+              {mode === 'conversational' ? (
+                <div className="h-full bg-white rounded-lg border shadow-sm">
+                  {headerVideo && (
+                    <div className="p-4 border-b">
+                      <div className="aspect-video bg-slate-100 rounded-lg relative overflow-hidden mb-2">
+                        <img 
+                          src={headerVideo.thumbnail} 
+                          alt={headerVideo.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                          <Button variant="secondary" size="sm" className="bg-white/90 hover:bg-white">
+                            <Play className="w-4 h-4 mr-2" />
+                            Play Welcome Video
+                          </Button>
+                        </div>
+                        <Badge className="absolute top-2 left-2 bg-black/60 text-white border-0">
+                          {headerVideo.duration}
+                        </Badge>
+                      </div>
+                      <h3 className="font-semibold text-sm text-center">{headerVideo.name}</h3>
+                    </div>
+                  )}
+                  <ConversationalFlowRunner 
+                    flow={flow} 
+                    client={{ name: 'Demo Church', branding: flow.branding || { primary_color: '#3B82F6' } }} 
+                  />
+                </div>
+              ) : (
+                <div className="h-full bg-white rounded-lg border shadow-sm overflow-auto">
+                  {headerVideo && (
+                    <div className="p-6 border-b bg-slate-50">
+                      <div className="max-w-md mx-auto">
+                        <div className="aspect-video bg-slate-100 rounded-lg relative overflow-hidden mb-3">
+                          <img 
+                            src={headerVideo.thumbnail} 
+                            alt={headerVideo.name}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                            <Button variant="secondary" size="sm" className="bg-white/90 hover:bg-white">
+                              <Play className="w-4 h-4 mr-2" />
+                              Watch Welcome Video
+                            </Button>
+                          </div>
+                          <Badge className="absolute top-2 left-2 bg-black/60 text-white border-0">
+                            {headerVideo.duration}
+                          </Badge>
+                        </div>
+                        <h3 className="font-semibold text-center">{headerVideo.name}</h3>
+                        <p className="text-sm text-slate-600 text-center mt-1">
+                          Welcome to our church! Watch this video to learn more about what to expect.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  <FlowPreview flow={flow} />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 // Enhanced QR Code Management with Analytics
 const QRCodeCard = ({ qr, onEdit, onDownload, onViewAnalytics }) => (
@@ -402,7 +471,7 @@ const QRCodeCard = ({ qr, onEdit, onDownload, onViewAnalytics }) => (
 );
 
 // Flow management component
-const FlowManagement = ({ flows, onCreateFlow, onEditFlow }) => {
+const FlowManagement = ({ flows, onCreateFlow, onEditFlow, videos = [] }) => {
   const [showTemplates, setShowTemplates] = useState(false);
   const [previewFlow, setPreviewFlow] = useState(null);
   const [previewMode, setPreviewMode] = useState('traditional');
@@ -449,7 +518,7 @@ const FlowManagement = ({ flows, onCreateFlow, onEditFlow }) => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <FlowTemplateLibrary onSelectTemplate={handleSelectTemplate} />
+            <FlowTemplateLibrary onSelectTemplate={handleSelectTemplate} videos={videos} />
           </CardContent>
         </Card>
       )}
@@ -526,6 +595,8 @@ const FlowManagement = ({ flows, onCreateFlow, onEditFlow }) => {
         onClose={() => setPreviewFlow(null)}
         flow={previewFlow}
         mode={previewMode}
+        onModeChange={(newMode) => setPreviewMode(newMode)}
+        videos={videos}
       />
     </div>
   );
@@ -691,11 +762,12 @@ const QRCodeAnalyticsModal = ({ isOpen, onClose, qrCode }) => (
 );
 
 // Enhanced QR Code Creation Modal
-const QRCodeCreationModal = ({ isOpen, onClose, onCreateQR }) => {
+const QRCodeCreationModal = ({ isOpen, onClose, onCreateQR, flows = [] }) => {
   const [qrData, setQrData] = useState({
     name: '',
     url: '',
     type: 'general',
+    flow_id: '',
     style: {
       foreground_color: '#000000',
       background_color: '#FFFFFF',
@@ -706,12 +778,34 @@ const QRCodeCreationModal = ({ isOpen, onClose, onCreateQR }) => {
   const [activeTab, setActiveTab] = useState('basic');
 
   const handleCreate = () => {
-    onCreateQR(qrData);
+    // Generate the final URL based on type and flow selection
+    let finalUrl = qrData.url;
+    if (qrData.type === 'flow' && qrData.flow_id) {
+      const selectedFlow = flows.find(f => f.id === qrData.flow_id);
+      if (selectedFlow) {
+        finalUrl = `${window.location.origin}${createPageUrl(`PublicFlow?id=${qrData.flow_id}`)}`;
+      }
+    }
+    
+    const finalQrData = {
+      ...qrData,
+      url: finalUrl || qrData.url
+    };
+    
+    onCreateQR(finalQrData);
     onClose();
-    setQrData({ name: '', url: '', type: 'general', style: { foreground_color: '#000000', background_color: '#FFFFFF', shape: 'square', size: 250 } });
+    setQrData({ name: '', url: '', type: 'general', flow_id: '', style: { foreground_color: '#000000', background_color: '#FFFFFF', shape: 'square', size: 250 } });
   };
 
-  const previewUrl = qrData.url || 'https://demo-church.com/visit';
+  // Generate preview URL based on type and flow selection
+  let previewUrl = qrData.url || 'https://demo-church.com/visit';
+  if (qrData.type === 'flow' && qrData.flow_id) {
+    const selectedFlow = flows.find(f => f.id === qrData.flow_id);
+    if (selectedFlow) {
+      previewUrl = `${window.location.origin}${createPageUrl(`PublicFlow?id=${qrData.flow_id}`)}`;
+    }
+  }
+  
   const qrPreviewUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(previewUrl)}&color=${qrData.style.foreground_color.substring(1)}&bgcolor=${qrData.style.background_color.substring(1)}`;
 
   return (
@@ -751,7 +845,7 @@ const QRCodeCreationModal = ({ isOpen, onClose, onCreateQR }) => {
                 </div>
                 <div>
                   <Label htmlFor="qr-type">QR Code Type</Label>
-                  <Select value={qrData.type} onValueChange={(val) => setQrData({...qrData, type: val})}>
+                  <Select value={qrData.type} onValueChange={(val) => setQrData({...qrData, type: val, flow_id: ''})}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -764,38 +858,171 @@ const QRCodeCreationModal = ({ isOpen, onClose, onCreateQR }) => {
                     </SelectContent>
                   </Select>
                 </div>
+                
+                {/* Flow Selection - shown when type is 'flow' */}
+                {qrData.type === 'flow' && (
+                  <div>
+                    <Label htmlFor="flow-select">Select Flow</Label>
+                    <Select value={qrData.flow_id} onValueChange={(val) => setQrData({...qrData, flow_id: val})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a visitor flow..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {flows.map(flow => (
+                          <SelectItem key={flow.id} value={flow.id}>
+                            <div className="flex items-center gap-2">
+                              <ClipboardList className="w-4 h-4" />
+                              <div>
+                                <div className="font-medium">{flow.name}</div>
+                                <div className="text-xs text-slate-500">{flow.steps?.length || 0} steps</div>
+                              </div>
+                            </div>
+                          </SelectItem>
+                        ))}
+                        {flows.length === 0 && (
+                          <SelectItem value="" disabled>
+                            No flows available - create one first
+                          </SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                    {qrData.flow_id && (
+                      <div className="text-xs text-slate-600 mt-1">
+                        QR code will link to: {window.location.origin}{createPageUrl(`PublicFlow?id=${qrData.flow_id}`)}
+                      </div>
+                    )}
+                  </div>
+                )}
+                
+                {/* URL input - hidden when type is 'flow' and flow is selected */}
+                {!(qrData.type === 'flow' && qrData.flow_id) && (
+                  <div>
+                    <Label htmlFor="qr-url">Target URL</Label>
+                    <Input 
+                      id="qr-url"
+                      value={qrData.url}
+                      onChange={(e) => setQrData({...qrData, url: e.target.value})}
+                      placeholder="https://your-church.com/visit"
+                    />
+                  </div>
+                )}
               </TabsContent>
 
               <TabsContent value="style" className="space-y-4">
-                <div>
-                  <Label>Foreground Color</Label>
-                  <Input 
-                    type="color"
-                    value={qrData.style.foreground_color}
-                    onChange={(e) => setQrData({...qrData, style: {...qrData.style, foreground_color: e.target.value}})}
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Foreground Color</Label>
+                    <Input 
+                      type="color"
+                      value={qrData.style.foreground_color}
+                      onChange={(e) => setQrData({...qrData, style: {...qrData.style, foreground_color: e.target.value}})}
+                    />
+                  </div>
+                  <div>
+                    <Label>Background Color</Label>
+                    <Input 
+                      type="color"
+                      value={qrData.style.background_color}
+                      onChange={(e) => setQrData({...qrData, style: {...qrData.style, background_color: e.target.value}})}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label>Background Color</Label>
-                  <Input 
-                    type="color"
-                    value={qrData.style.background_color}
-                    onChange={(e) => setQrData({...qrData, style: {...qrData.style, background_color: e.target.value}})}
-                  />
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>QR Code Size</Label>
+                    <Select value={qrData.style.size.toString()} onValueChange={(val) => setQrData({...qrData, style: {...qrData.style, size: parseInt(val)}})}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="150">Small (150px)</SelectItem>
+                        <SelectItem value="250">Medium (250px)</SelectItem>
+                        <SelectItem value="400">Large (400px)</SelectItem>
+                        <SelectItem value="600">Extra Large (600px)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>QR Code Shape</Label>
+                    <Select value={qrData.style.shape || 'square'} onValueChange={(val) => setQrData({...qrData, style: {...qrData.style, shape: val}})}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="square">Square</SelectItem>
+                        <SelectItem value="rounded">Rounded</SelectItem>
+                        <SelectItem value="dots">Dots</SelectItem>
+                        <SelectItem value="circular">Circular</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
+
+                {/* Logo Upload Section */}
                 <div>
-                  <Label>QR Code Size</Label>
-                  <Select value={qrData.style.size.toString()} onValueChange={(val) => setQrData({...qrData, style: {...qrData.style, size: parseInt(val)}})}>
+                  <Label>Logo (Optional)</Label>
+                  <div className="flex items-center gap-4">
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 flex-1 text-center hover:border-gray-400 transition-colors">
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                              setQrData({...qrData, style: {...qrData.style, logo_url: e.target.result}});
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                        className="hidden"
+                        id="logo-upload"
+                      />
+                      <Label htmlFor="logo-upload" className="cursor-pointer">
+                        <div className="flex flex-col items-center">
+                          {qrData.style.logo_url ? (
+                            <img src={qrData.style.logo_url} alt="Logo preview" className="w-12 h-12 object-contain mb-2" />
+                          ) : (
+                            <Upload className="w-8 h-8 text-gray-400 mb-2" />
+                          )}
+                          <div className="text-sm text-gray-600">
+                            {qrData.style.logo_url ? 'Click to change logo' : 'Click to upload logo'}
+                          </div>
+                          <div className="text-xs text-gray-500 mt-1">PNG, JPG up to 5MB</div>
+                        </div>
+                      </Label>
+                    </div>
+                    {qrData.style.logo_url && (
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => setQrData({...qrData, style: {...qrData.style, logo_url: ''}})}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Error Correction Level */}
+                <div>
+                  <Label>Error Correction</Label>
+                  <Select value={qrData.style.error_correction || 'M'} onValueChange={(val) => setQrData({...qrData, style: {...qrData.style, error_correction: val}})}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="150">Small (150px)</SelectItem>
-                      <SelectItem value="250">Medium (250px)</SelectItem>
-                      <SelectItem value="400">Large (400px)</SelectItem>
-                      <SelectItem value="600">Extra Large (600px)</SelectItem>
+                      <SelectItem value="L">Low (7%)</SelectItem>
+                      <SelectItem value="M">Medium (15%)</SelectItem>
+                      <SelectItem value="Q">Quartile (25%)</SelectItem>
+                      <SelectItem value="H">High (30%)</SelectItem>
                     </SelectContent>
                   </Select>
+                  <div className="text-xs text-slate-600 mt-1">
+                    Higher error correction allows logos but makes QR code denser
+                  </div>
                 </div>
                 
                 <Card>
@@ -857,7 +1084,7 @@ const QRCodeCreationModal = ({ isOpen, onClose, onCreateQR }) => {
 };
 
 // Enhanced QR Code management component
-const QRCodeManagement = ({ qrCodes, onCreateQR }) => {
+const QRCodeManagement = ({ qrCodes, onCreateQR, flows = [] }) => {
   const [showCreationModal, setShowCreationModal] = useState(false);
   const [analyticsQR, setAnalyticsQR] = useState(null);
 
@@ -924,6 +1151,7 @@ const QRCodeManagement = ({ qrCodes, onCreateQR }) => {
         isOpen={showCreationModal}
         onClose={() => setShowCreationModal(false)}
         onCreateQR={handleCreateQR}
+        flows={flows}
       />
       
       <QRCodeAnalyticsModal 
@@ -2375,6 +2603,7 @@ export default function PlanYourVisit() {
             flows={systemData.flows}
             onCreateFlow={handleCreateFlow}
             onEditFlow={handleEditFlow}
+            videos={systemData.videos}
           />
         </TabsContent>
 
@@ -2383,6 +2612,7 @@ export default function PlanYourVisit() {
           <QRCodeManagement 
             qrCodes={systemData.qrCodes}
             onCreateQR={handleCreateQR}
+            flows={systemData.flows}
           />
         </TabsContent>
 
