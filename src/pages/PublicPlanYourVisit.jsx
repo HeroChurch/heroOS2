@@ -25,21 +25,103 @@ export default function PublicPlanYourVisit() {
 
         const loadData = async () => {
             try {
-                const clientData = await Client.get(clientId);
-                setClient(clientData);
+                // Use demo client data without authentication requirements
+                const demoClient = {
+                    id: clientId || 'demo-client',
+                    name: 'Demo Church Community',
+                    church_name: 'Demo Church Community',
+                    branding: {
+                        primary_color: '#2563eb',
+                        logo_url: null
+                    },
+                    widget_config: {
+                        plan_your_visit_flow_id: 'demo-flow'
+                    }
+                };
+                setClient(demoClient);
                 
-                const flowId = clientData.widget_config?.plan_your_visit_flow_id;
+                // Create demo flow data for Plan Your Visit
+                const demoFlow = {
+                    id: 'demo-flow',
+                    name: 'Plan Your Visit',
+                    type: 'form',
+                    steps: [{
+                        id: 'step_1',
+                        label: 'Plan Your Visit',
+                        fields: [
+                            {
+                                id: 'full_name',
+                                label: 'Full Name',
+                                inputType: 'text',
+                                required: true,
+                                placeholder: 'Enter your full name'
+                            },
+                            {
+                                id: 'email',
+                                label: 'Email Address',
+                                inputType: 'email',
+                                required: true,
+                                placeholder: 'Enter your email'
+                            },
+                            {
+                                id: 'phone',
+                                label: 'Phone Number',
+                                inputType: 'tel',
+                                required: false,
+                                placeholder: 'Enter your phone number'
+                            },
+                            {
+                                id: 'visit_date',
+                                label: 'When would you like to visit?',
+                                inputType: 'select',
+                                required: true,
+                                options: [
+                                    { value: 'this_sunday', label: 'This Sunday' },
+                                    { value: 'next_sunday', label: 'Next Sunday' },
+                                    { value: 'other', label: 'Other Date' }
+                                ]
+                            },
+                            {
+                                id: 'service_time',
+                                label: 'Preferred Service Time',
+                                inputType: 'select',
+                                required: true,
+                                options: [
+                                    { value: '9am', label: '9:00 AM Service' },
+                                    { value: '11am', label: '11:00 AM Service' }
+                                ]
+                            },
+                            {
+                                id: 'family_size',
+                                label: 'How many people will be attending?',
+                                inputType: 'number',
+                                required: false,
+                                placeholder: 'Number of attendees'
+                            },
+                            {
+                                id: 'special_needs',
+                                label: 'Any special needs or questions?',
+                                inputType: 'textarea',
+                                required: false,
+                                placeholder: 'Let us know how we can better serve you'
+                            }
+                        ]
+                    }],
+                    branding: {
+                        primaryColor: '#2563eb',
+                        secondaryColor: '#64748b',
+                        buttonStyle: {
+                            backgroundColor: '#2563eb',
+                            textColor: '#ffffff',
+                            borderRadius: '6px'
+                        }
+                    }
+                };
+                setFlow(demoFlow);
 
-                if (flowId) {
-                    const flowData = await Flow.get(flowId);
-                    setFlow(flowData);
-                } else {
-                    setError("No 'Plan Your Visit' flow has been configured for this church.");
-                }
             } catch (err) {
-                console.error("Failed to load data:", err);
-                setError("Could not load the necessary configuration. Please check the URL or contact support.");
-                toast.error("Error loading page configuration.");
+                console.error("Error setting up demo data:", err);
+                setError("Could not load the page configuration.");
             } finally {
                 setIsLoading(false);
             }
