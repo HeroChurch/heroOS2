@@ -11,12 +11,25 @@ A comprehensive React-based church management system built with Vite, featuring 
 - Production deployment configured
 
 ## Recent Changes (September 13, 2025)
+### Initial Project Import
 - Imported project from GitHub repository HeroChurch/heroOS2
 - Resolved all dependency and import issues
 - Created placeholder modules for missing functionality (agents.js, PublicForm.jsx)
 - Fixed component export/import mismatches
 - Configured Vite for Replit proxy compatibility
 - Set up production deployment with static server
+
+### Dashboard & Core Pages Improvements
+- **✅ Fixed all blank page issues** across core management pages
+- **Dashboard enhancements**: Added HeroChat link and "This week's visitors" section to Ministry Health widget
+- **Authentication fixes**: Replaced User.me() authentication calls with demo data approach across all core pages
+- **Specific pages resolved**:
+  - Team Management (Manage Roles, Add Team Member)
+  - Flow Builder (Create New Flow)
+  - Social Media Manager 
+  - Visits page (fixed Add Visit save failures with campus/service data)
+  - Plan Your Visit page (rebuilt with comprehensive demo data)
+- **Technical approach**: Implemented consistent demo data pattern to eliminate authentication dependencies while maintaining full UI functionality
 
 ## Tech Stack
 - **Frontend**: React 18 + Vite 6
@@ -66,5 +79,6 @@ src/
 
 ## Known Limitations
 - Agent SDK functionality is stubbed (placeholder implementation)
-- Some advanced features may require additional API configuration
-- Authentication integration may need environment-specific setup
+- Demo data approach used for authentication-free page access (suitable for demo/development)
+- Some advanced features may require additional API configuration for production use
+- FlowBuilder retains some API dependencies that may need authentication for full save functionality
