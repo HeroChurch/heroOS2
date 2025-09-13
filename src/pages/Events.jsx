@@ -422,11 +422,18 @@ export default function EventsPage() {
               Fill in the details for your event. Required fields are marked with an asterisk (*).
             </DialogDescriptionComponent>
           </DialogHeader>
-          <EventForm
-            event={editingEvent}
-            onSave={handleSave}
-            onCancel={() => setShowEventForm(false)}
-          />
+          {client?.id ? (
+            <EventForm
+              event={editingEvent}
+              clientId={client.id}
+              onSuccess={handleSave}
+              onCancel={() => setShowEventForm(false)}
+            />
+          ) : (
+            <div className="p-6 text-center">
+              <div className="text-slate-500">Loading client data...</div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
