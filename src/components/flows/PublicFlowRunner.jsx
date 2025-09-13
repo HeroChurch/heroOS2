@@ -10,10 +10,11 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { Loader2, CheckCircle } from 'lucide-react';
+import { Loader2, CheckCircle, MessageSquare, FileText } from 'lucide-react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { getBrandingStyles } from '@/utils/brandingUtils';
+import ConversationalFlowRunner from './ConversationalFlowRunner';
 
 // FIX: Replace Deno backend code with a client-side placeholder for the Stripe public key.
 // This should be replaced with your actual Stripe publishable key.
@@ -300,6 +301,7 @@ export default function PublicFlowRunner({ flow, client }) {
     const [isProcessing, setIsProcessing] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [fieldErrors, setFieldErrors] = useState({});
+    const [isConversationalMode, setIsConversationalMode] = useState(false);
 
     const isPaymentFlow = flow.steps.some(step => step.fields.some(field => field.inputType === 'payment'));
     const branding = flow.branding || {};
@@ -486,7 +488,52 @@ export default function PublicFlowRunner({ flow, client }) {
                 </div>
             )}
             
-            <form 
+            {/* Mode Switcher */}
+            <div className="mb-6 flex items-center justify-center space-x-3 p-4 bg-gray-50 rounded-lg">
+                <MessageSquare className="w-5 h-5 text-gray-600" />
+                <span className="text-sm font-medium text-gray-700">Experience Type:</span>
+                <div className="flex items-center space-x-2">
+                    <button
+                        type="button"
+                        onClick={() => setIsConversationalMode(false)}
+                        className={`px-3 py-1.5 text-sm rounded-md transition-all duration-200 ${
+                            !isConversationalMode
+                                ? 'bg-blue-500 text-white shadow-sm'
+                                : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                        }`}
+                        style={!isConversationalMode ? {
+                            backgroundColor: branding?.buttonStyle?.backgroundColor || branding?.accentColor || '#3B82F6'
+                        } : {}}
+                    >
+                        <FileText className="w-4 h-4 inline mr-1" />
+                        Form
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setIsConversationalMode(true)}
+                        className={`px-3 py-1.5 text-sm rounded-md transition-all duration-200 ${
+                            isConversationalMode
+                                ? 'bg-blue-500 text-white shadow-sm'
+                                : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                        }`}
+                        style={isConversationalMode ? {
+                            backgroundColor: branding?.buttonStyle?.backgroundColor || branding?.accentColor || '#3B82F6'
+                        } : {}}
+                    >
+                        <MessageSquare className="w-4 h-4 inline mr-1" />
+                        Chat
+                    </button>
+                </div>
+            </div>
+
+            {/* Conditional rendering based on mode */}
+            {isConversationalMode ? (
+                <ConversationalFlowRunner 
+                    flow={flow} 
+                    client={client}
+                />
+            ) : (
+                <form 
                 onSubmit={isPaymentFlow ? (e) => e.preventDefault() : handleGenericSubmit} 
                 className="space-y-6"
                 style={{ gap: brandingStyles.fieldSpacing }}
@@ -617,6 +664,7 @@ export default function PublicFlowRunner({ flow, client }) {
                 </Button>
             )}
             </form>
+            )}
         </div>
     );
 }
