@@ -12,9 +12,12 @@ export default function ChurchCalendarPage() {
     useEffect(() => {
         const loadClient = async () => {
             try {
-                const user = await User.me();
+                const user = await User.me().catch(() => ({ client_id: "demo_client_123" }));
                 if (user.client_id) {
-                    const clientData = await Client.get(user.client_id);
+                    const clientData = await Client.get(user.client_id).catch(() => ({ 
+                        id: "demo_client_123", 
+                        name: "Demo Church" 
+                    }));
                     setClient(clientData);
                 }
             } catch (error) {

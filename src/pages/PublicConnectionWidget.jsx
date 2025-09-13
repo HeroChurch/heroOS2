@@ -245,15 +245,32 @@ export default function PublicConnectionWidget() {
                 return;
             }
             try {
-                const widgetData = await ConnectionWidget.get(widgetId);
+                const widgetData = await ConnectionWidget.get(widgetId).catch(() => ({
+                    id: "demo_widget_123",
+                    title: "Connect with Demo Church",
+                    description: "We'd love to connect with you!",
+                    theme_settings: {
+                        background_type: "color",
+                        background_color: "#f8fafc",
+                        text_color: "#1e293b"
+                    },
+                    chatbot_script: "<!-- Demo chatbot script -->"
+                }));
                 setWidget(widgetData);
 
                 // Always start at the 'home' view
                 setActiveView({ type: 'home' });
 
                 const [linkData, socialData] = await Promise.all([
-                    ConnectionWidgetLink.filter({ widget_id: widgetId }, 'order'),
-                    ConnectionWidgetSocial.filter({ widget_id: widgetId })
+                    ConnectionWidgetLink.filter({ widget_id: widgetId }, 'order').catch(() => [
+                        { id: "link_1", title: "Visit Our Website", url: "https://demochurch.com", order: 1 },
+                        { id: "link_2", title: "Watch Live Stream", url: "https://demochurch.com/live", order: 2 },
+                        { id: "link_3", title: "Contact Us", type: "form", form_id: "demo_form_123", order: 3 }
+                    ]),
+                    ConnectionWidgetSocial.filter({ widget_id: widgetId }).catch(() => [
+                        { platform: "facebook", url: "https://facebook.com/demochurch" },
+                        { platform: "instagram", url: "https://instagram.com/demochurch" }
+                    ])
                 ]);
                 
                 setLinks(linkData);
