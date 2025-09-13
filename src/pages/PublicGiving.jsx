@@ -250,7 +250,7 @@ export default function PublicGivingPage() {
                                 <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                                     <Label htmlFor="cover-fees" className="cursor-pointer">
                                         <p className="font-medium">Cover processing fees?</p>
-                                        <p className="text-xs text-slate-500">Help us cover the {STRIPE_FEE_PERCENTAGE * 100}% + {STRIPE_FEE_FIXED}¢ transaction fee.</p>
+                                        <p className="text-xs text-slate-500">Help us cover the {STRIPE_FEE_PERCENTAGE * 100}% + ${STRIPE_FEE_FIXED} transaction fee.</p>
                                     </Label>
                                     <Switch
                                         id="cover-fees"

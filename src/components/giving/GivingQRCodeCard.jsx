@@ -60,7 +60,7 @@ export default function GivingQRCodeCard() {
         }
     };
 
-    const defaultGivingUrl = client ? `${new URL(window.location.origin).origin.replace('//', '//heroos.')}${createPageUrl(`PublicGiving?client_id=${client.id}`)}` : '';
+    const defaultGivingUrl = client ? `${window.location.origin}${createPageUrl(`PublicGiving?client_id=${client.id}`)}` : '';
     const finalUrl = customUrl || defaultGivingUrl;
 
     const qrCodePreviewUrl = finalUrl

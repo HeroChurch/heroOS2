@@ -20,7 +20,7 @@ import { generateMassGivingStatements } from '@/api/functions';
 import FundManager from '../components/giving/FundManager';
 import RecentDonations from '../components/giving/RecentDonations';
 import GivingQRCodeCard from '../components/giving/GivingQRCodeCard';
-import LegacySyncSettings from '../components/giving/LegacySyncSettings';
+import GivingPlatformConnect from '../components/giving/LegacySyncSettings';
 
 const GivingStatsCard = ({ title, value, icon: Icon, description }) => (
     <Card>
@@ -227,10 +227,10 @@ export default function GivingPage() {
                         <DialogTrigger asChild>
                             <Button variant="outline">
                                 <Zap className="w-4 h-4 mr-2" />
-                                Legacy Sync Settings
+                                Giving Platform Connect
                             </Button>
                         </DialogTrigger>
-                        {client && <LegacySyncSettings client={client} onUpdate={handleUpdate} onClose={() => setIsLegacySettingsOpen(false)} />}
+                        {client && <GivingPlatformConnect client={client} onUpdate={handleUpdate} onClose={() => setIsLegacySettingsOpen(false)} />}
                     </Dialog>
 
                     {/* All Donor Statements Dialog */}
