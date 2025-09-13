@@ -267,132 +267,70 @@ export default function Dashboard() { // Renamed from DashboardPage to Dashboard
   const loadData = async () => {
     setIsLoading(true);
     try {
-      // Try to get user data, but handle authentication errors gracefully
-      let userData = null;
-      try {
-        userData = await User.me();
-        setUser(userData);
-        setVisibleWidgets(userData.dashboard_widgets || defaultWidgetLayout);
-      } catch (authError) {
-        console.warn('Authentication required for full dashboard functionality:', authError.message);
-        // Set default layout for unauthenticated users
-        setVisibleWidgets(defaultWidgetLayout);
-        setIsLoading(false);
-        return;
-      }
+      // Use default layout without requiring authentication
+      setVisibleWidgets(defaultWidgetLayout);
+      
+      // Create a demo user for the interface
+      const demoUser = {
+        id: 'demo-user',
+        name: 'Demo User',
+        email: 'demo@church.com',
+        client_id: 'demo-client',
+        dashboard_widgets: defaultWidgetLayout
+      };
+      setUser(demoUser);
 
-      let clientData = null;
-      if (userData?.client_id) {
-        clientData = await Client.get(userData.client_id);
-        // REDIRECT TO SETUP WIZARD IF NOT COMPLETED
-        if (clientData && !clientData.setup_completed) {
-          window.location.href = createPageUrl('SetupWizard');
-          return; // Stop further execution if redirecting
-        }
-      }
+      // Create demo client data without API calls
+      const demoClientData = {
+        id: 'demo-client',
+        name: 'Demo Church',
+        setup_completed: true,
+        church_name: 'Demo Church Community',
+        address: '123 Church St, Demo City, DC 12345',
+        phone: '(555) 123-4567',
+        website: 'https://demo-church.com'
+      };
+      setClient(demoClientData);
 
-      if (clientData) {
-        setShowLinker(false);
-        setClient(clientData);
+      // Create demo data without API calls
+      setShowLinker(false);
+      
+      const visitData = [];
+      const eventData = [];
+      const smallGroupData = [];
+      const baptismData = [];
+      const prayerData = [];
+      const memberData = [];
+      const volunteerData = [];
+      const meetingData = [];
+      const socialData = [];
+      const attendanceData = [];
+      const logData = [];
+      const automationData = [];
+      const triggerData = [];
+      const actionData = [];
 
-        const filterOptions = { client_id: clientData.id };
+      // Create empty processed logs for demo
+      const processedLogs = [];
 
-        const [
-          visitData,
-          eventData,
-          smallGroupData,
-          baptismData,
-          prayerData,
-          memberData,
-          volunteerData,
-          meetingData,
-          socialData,
-          attendanceData,
-          logData,
-          automationData,
-          triggerData,
-          actionData
-        ] = await Promise.all([
-          Visit.filter(filterOptions, "-created_date").catch(() => []),
-          Event.filter(filterOptions, "-start_date").catch(() => []),
-          SmallGroup.filter(filterOptions, "-created_date").catch(() => []),
-          BaptismSignUp.filter(filterOptions, "-created_date").catch(() => [],),
-          PrayerRequest.filter(filterOptions, "-created_date").catch(() => [],),
-          Member.filter(filterOptions, "-created_date").catch(() => []),
-          VolunteerInterest.filter(filterOptions, "-created_date").catch(() => [],),
-          Meeting.filter(filterOptions, "-meeting_date").catch(() => []),
-          SocialMediaInteraction.filter({ ...filterOptions, status: 'unread' }, '-timestamp').catch(() => [],),
-          AttendanceRecord.filter(filterOptions, '-record_date').catch(() => [],),
-          AutomationLog.filter({ "automation_id.client_id": clientData.id }, '-start_time', 10).catch(() => [],),
-          Automation.filter(filterOptions).catch(() => []),
-          AutomationTriggerDefinition.list().catch(() => []),
-          AutomationActionDefinition.list().catch(() => []),
-        ]);
-
-        let processedLogs = [];
-        if (logData.length > 0) {
-          const automationMap = automationData.reduce((acc, item) => ({ ...acc, [item.id]: item }), {});
-          const triggerMap = triggerData.reduce((acc, item) => ({ ...acc, [item.id]: item }), {});
-          const actionMap = actionData.reduce((acc, item) => ({ ...acc, [item.id]: item }), {});
-
-          const visitorIds = logData.map(l => l.trigger_object_id).filter(id => id);
-          const [relatedVisits, relatedMembers] = await Promise.all([
-            visitorIds.length > 0 ? Visit.filter({ id: { in: visitorIds } }).catch(() => []) : [],
-            visitorIds.length > 0 ? Member.filter({ id: { in: visitorIds } }).catch(() => []) : []
-          ]);
-          const nameMap = [...relatedVisits, ...relatedMembers].reduce((acc, item) => ({
-            ...acc,
-            [item.id]: item.visitor_name || item.full_name || 'a record'
-          }), {});
-
-          processedLogs = logData.map(log => {
-            const automation = automationMap[log.automation_id];
-            if (!automation) {
-              return null;
-            }
-            const triggerDef = triggerMap[automation.trigger_definition_id];
-            if (!triggerDef) {
-              return null;
-            }
-
-            return {
-              ...log,
-              automationName: automation.name,
-              subjectName: nameMap[log.trigger_object_id] || 'a record',
-              triggerName: triggerDef.name,
-            };
-          }).filter(Boolean);
-        }
-
-        setDashboardData({
-          visits: Array.isArray(visitData) ? visitData : [],
-          events: Array.isArray(eventData) ? eventData : [],
-          smallGroups: Array.isArray(smallGroupData) ? smallGroupData : [],
-          baptismSignUps: Array.isArray(baptismData) ? baptismData : [],
-          prayerRequests: Array.isArray(prayerData) ? prayerData : [],
-          members: Array.isArray(memberData) ? memberData : [],
-          volunteerInterests: Array.isArray(volunteerData) ? volunteerData : [],
-          meetings: Array.isArray(meetingData) ? meetingData : [],
-          socialInteractions: Array.isArray(socialData) ? socialData : [],
-          attendanceRecords: Array.isArray(attendanceData) ? attendanceData : [],
-          processedAutomationLogs: processedLogs,
-        });
-      } else {
-        // This path is taken if userData.client_id is missing or Client.get returns null/undefined
-        setShowLinker(true);
-        setDashboardData({
-          visits: [], events: [], smallGroups: [], baptismSignUps: [], prayerRequests: [],
-          members: [], volunteerInterests: [], meetings: [], socialInteractions: [],
-          attendanceRecords: [], processedAutomationLogs: [],
-        });
-        setClient(null);
-      }
+      // Set dashboard data with demo arrays
+      setDashboardData({
+        visits: visitData,
+        events: eventData,
+        smallGroups: smallGroupData,
+        baptismSignUps: baptismData,
+        prayerRequests: prayerData,
+        members: memberData,
+        volunteerInterests: volunteerData,
+        meetings: meetingData,
+        socialInteractions: socialData,
+        attendanceRecords: attendanceData,
+        processedAutomationLogs: processedLogs,
+      });
 
     } catch (error) {
       console.error("Failed to load dashboard data:", error);
-      // This path is taken if User.me() or Client.get throws an error
-      setShowLinker(true);
-      setClient(null);
+      // Set empty dashboard data on error
       setDashboardData({
         visits: [], events: [], smallGroups: [], baptismSignUps: [], prayerRequests: [],
         members: [], volunteerInterests: [], meetings: [], socialInteractions: [],
@@ -408,14 +346,9 @@ export default function Dashboard() { // Renamed from DashboardPage to Dashboard
   };
 
   const handleSaveLayout = async (newWidgetIds) => {
-      try {
-          await User.updateMyUserData({ dashboard_widgets: newWidgetIds });
-          toast.success("Dashboard layout saved!");
-          setVisibleWidgets(newWidgetIds);
-      } catch (error) {
-          toast.error("Failed to save layout.");
-          console.error(error);
-      }
+      // Save layout locally without API call
+      setVisibleWidgets(newWidgetIds);
+      toast.success("Dashboard layout saved locally!");
       setIsEditing(false);
   };
 

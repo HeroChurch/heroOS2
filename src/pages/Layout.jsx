@@ -432,41 +432,48 @@ export default function Layout({ children, currentPageName }) {
     const initialize = async () => {
         setIsLoading(true);
         try {
-            // STEP 1: Attempt to get the logged-in user first.
-            const userData = await User.me();
-            setUser(userData);
-            setSidebarCollapsed(userData.sidebar_collapsed || false);
-
-            // STEP 2: If user exists, fetch their client data.
-            if (userData.client_id) {
-                const clientData = await Client.get(userData.client_id);
-                setClient(clientData);
-
-                if (clientData.branding?.logo_url) {
-                    const favicon = document.querySelector("link[rel~='icon']");
-                    if (favicon) {
-                        favicon.href = clientData.branding.logo_url;
-                    }
-                }
-
-                if (!isPublicPage && !clientData.setup_completed && currentPageName !== 'SetupWizard') {
-                    window.location.href = '/SetupWizard';
-                }
-            } else {
-                setClient(null);
-            }
-        } catch (e) {
-            // This error is expected for public pages when no user is logged in.
-            setUser(null);
-            setClient(null);
+            // Create demo user and client data without authentication
+            const demoUser = {
+                id: 'demo-user',
+                name: 'Demo User',
+                email: 'demo@church.com',
+                client_id: 'demo-client',
+                sidebar_collapsed: false
+            };
             
-            // Handle custom domain logic only on public pages if no user is found
+            const demoClient = {
+                id: 'demo-client',
+                name: 'Demo Church',
+                setup_completed: true,
+                church_name: 'Demo Church Community',
+                branding: {
+                    logo_url: null
+                }
+            };
+            
+            setUser(demoUser);
+            setClient(demoClient);
+            setSidebarCollapsed(false);
+            
+            // Handle custom domain logic for public pages
             if (isPublicPage) {
                 await handleCustomDomain(window.location.hostname);
-            } else {
-                 // If not a public page and no user, redirect to login
-                User.loginWithRedirect(window.location.href);
             }
+        } catch (e) {
+            console.error('Layout initialization error:', e);
+            // Set demo data on error
+            setUser({
+                id: 'demo-user',
+                name: 'Demo User',
+                email: 'demo@church.com',
+                client_id: 'demo-client',
+                sidebar_collapsed: false
+            });
+            setClient({
+                id: 'demo-client',
+                name: 'Demo Church',
+                setup_completed: true
+            });
         } finally {
             setIsLoading(false);
         }
