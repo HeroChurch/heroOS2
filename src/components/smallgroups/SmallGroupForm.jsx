@@ -23,7 +23,7 @@ const LOCATION_TYPES = [
   { value: 'hybrid', label: 'Hybrid' }
 ];
 
-export default function SmallGroupForm({ group, onSubmit, onCancel, client }) {
+export default function SmallGroupForm({ group, onSubmit, onCancel, client, isSaving = false }) {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -440,11 +440,11 @@ export default function SmallGroupForm({ group, onSubmit, onCancel, client }) {
       </div>
 
       <div className="flex justify-end gap-3 pt-4 sticky bottom-0 bg-background/95 py-4 -mx-6 px-6">
-        <Button type="button" variant="outline" onClick={onCancel}>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>
           Cancel
         </Button>
-        <Button type="submit">
-          {group ? 'Update Group' : 'Create Group'}
+        <Button type="submit" disabled={isSaving}>
+          {isSaving ? 'Saving...' : (group ? 'Update Group' : 'Create Group')}
         </Button>
       </div>
     </form>

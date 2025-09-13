@@ -25,6 +25,7 @@ export default function SmallGroupsPage() {
     const [editingGroup, setEditingGroup] = useState(null);
     const [selectedGroup, setSelectedGroup] = useState(null);
     const [isShareOpen, setIsShareOpen] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
         loadData();
@@ -37,14 +38,24 @@ export default function SmallGroupsPage() {
     };
 
     const handleSave = async (groupData) => {
-        if (groupData.id) {
-            await SmallGroup.update(groupData.id, groupData);
-        } else {
-            await SmallGroup.create(groupData);
+        setIsSaving(true);
+        try {
+            if (groupData.id) {
+                await SmallGroup.update(groupData.id, groupData);
+                toast.success('Group updated successfully!');
+            } else {
+                await SmallGroup.create(groupData);
+                toast.success('Group created successfully!');
+            }
+            setIsFormOpen(false);
+            setEditingGroup(null);
+            loadData();
+        } catch (error) {
+            console.error('Failed to save group:', error);
+            toast.error('Failed to save group. Please try again.');
+        } finally {
+            setIsSaving(false);
         }
-        setIsFormOpen(false);
-        setEditingGroup(null);
-        loadData();
     };
 
     const handleEdit = (group) => {
@@ -54,8 +65,14 @@ export default function SmallGroupsPage() {
 
     const handleDelete = async (groupId) => {
         if (window.confirm('Are you sure you want to delete this group?')) {
-            await SmallGroup.delete(groupId);
-            loadData();
+            try {
+                await SmallGroup.delete(groupId);
+                toast.success('Group deleted successfully!');
+                loadData();
+            } catch (error) {
+                console.error('Failed to delete group:', error);
+                toast.error('Failed to delete group. Please try again.');
+            }
         }
     };
     
@@ -105,13 +122,22 @@ export default function SmallGroupsPage() {
                 ))}
             </div>
 
-            {isFormOpen && (
-                <SmallGroupForm
-                    group={editingGroup}
-                    onSubmit={handleSave}
-                    onCancel={() => setIsFormOpen(false)}
-                />
-            )}
+            <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+                <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
+                    <DialogHeader>
+                        <DialogTitle>{editingGroup ? 'Edit Group' : 'Create New Group'}</DialogTitle>
+                        <DialogDescription>
+                            {editingGroup ? 'Update the details for this small group.' : 'Create a new small group for your community.'}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <SmallGroupForm
+                        group={editingGroup}
+                        onSubmit={handleSave}
+                        onCancel={() => setIsFormOpen(false)}
+                        isSaving={isSaving}
+                    />
+                </DialogContent>
+            </Dialog>
             
             {isSignupsOpen && selectedGroup && (
                 <SmallGroupSignUpsList
