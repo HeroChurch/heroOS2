@@ -37,3 +37,8 @@ externalPort = 80
 [[ports]]
 localPort = 34887
 externalPort = 3000
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["npx", "serve", "-s", "dist", "-l", "$PORT"]
+build = ["npm", "run", "build"]
