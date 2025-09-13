@@ -41,8 +41,10 @@ import {
   Smartphone,
   QrCode,
   Settings,
+  Bot,
+  FileText,
 } from "lucide-react";
-import { format, isToday, isTomorrow, parseISO } from "date-fns";
+import { format, isToday, isTomorrow, parseISO, startOfWeek, endOfWeek, isWithinInterval } from "date-fns";
 import { toast } from "sonner";
 
 // Dashboard component imports
@@ -181,6 +183,26 @@ const MinistryHealthWidget = ({ dashboardData, isLoading }) => (
           <div className="flex justify-between items-center">
             <span className="text-sm text-muted-foreground">Active Small Groups</span>
             <span className="font-semibold">{Array.isArray(dashboardData.smallGroups) ? dashboardData.smallGroups.filter(g => g.is_open).length : 0}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-muted-foreground">This Week's Visitors</span>
+            <span className="font-semibold">
+              {Array.isArray(dashboardData.visits) ? dashboardData.visits.filter(v => {
+                if (!v.created_date) return false;
+                try {
+                  const visitDate = new Date(v.created_date);
+                  if (isNaN(visitDate.getTime())) {
+                    return false;
+                  }
+                  const now = new Date();
+                  const weekStart = startOfWeek(now);
+                  const weekEnd = endOfWeek(now);
+                  return isWithinInterval(visitDate, { start: weekStart, end: weekEnd });
+                } catch (e) {
+                  return false;
+                }
+              }).length : 0}
+            </span>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-sm text-muted-foreground">This Month's Visitors</span>
@@ -519,6 +541,31 @@ export default function Dashboard() { // Renamed from DashboardPage to Dashboard
 
           <div className="mt-8">
             <SupportBanner />
+          </div>
+
+          {/* HeroChat Link */}
+          <div className="mt-8">
+            <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-50 to-indigo-50">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <Bot className="w-6 h-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-900">Need Help? Chat with HeroChat</h3>
+                      <p className="text-slate-600 text-sm">Get instant support and answers to your questions</p>
+                    </div>
+                  </div>
+                  <Link to={createPageUrl("ChatbotSettings")}>
+                    <Button className="bg-blue-600 hover:bg-blue-700 gap-2">
+                      <MessageCircle className="w-4 h-4" />
+                      Open HeroChat
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </>
       ) : !isLoading && !showLinker ? (
