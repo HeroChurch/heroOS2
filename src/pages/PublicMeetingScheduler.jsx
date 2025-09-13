@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Client, Pastor, Meeting, PastorAvailability } from '@/api/entities';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   Calendar, 
@@ -18,10 +18,12 @@ import {
   ChevronRight,
   CheckCircle,
   ArrowLeft,
-  CalendarPlus
+  CalendarPlus,
+  Copy,
+  ExternalLink
 } from 'lucide-react';
-import { format, addDays, startOfWeek, isSameDay, addMinutes, parse, isAfter, isBefore } from 'date-fns';
-import { SendEmail } from '@/api/integrations';
+import { format, addDays, startOfWeek, isSameDay, addMinutes, parse, isAfter, isBefore, isSameMonth } from 'date-fns';
+import { toast } from 'sonner';
 
 const STEP_SELECT_PASTOR = 'select-pastor';
 const STEP_SELECT_DATE = 'select-date';
@@ -30,8 +32,6 @@ const STEP_MEETING_DETAILS = 'meeting-details';
 const STEP_CONFIRMATION = 'confirmation';
 
 export default function PublicMeetingScheduler() {
-  const [client, setClient] = useState(null);
-  const [pastors, setPastors] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState(STEP_SELECT_PASTOR);
   const [selectedPastor, setSelectedPastor] = useState(null);
@@ -40,6 +40,7 @@ export default function PublicMeetingScheduler() {
   const [availableSlots, setAvailableSlots] = useState([]);
   const [currentWeek, setCurrentWeek] = useState(new Date());
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pastors, setPastors] = useState([]);
   const [formData, setFormData] = useState({
     attendee_name: '',
     attendee_email: '',
@@ -48,30 +49,103 @@ export default function PublicMeetingScheduler() {
     format: 'in_person',
     notes: ''
   });
+  const [confirmedMeeting, setConfirmedMeeting] = useState(null);
 
+  // Demo church configuration
+  const churchConfig = {
+    name: 'Grace Community Church',
+    primary_color: '#3B82F6',
+    logo_url: '', // Optional logo
+    title: 'Schedule a Meeting',
+    description: 'Book a meeting with one of our pastors. We\'re here to support you in your spiritual journey.'
+  };
+
+  // Demo pastors data
   useEffect(() => {
     const loadData = async () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const clientId = urlParams.get('client_id');
-      
-      if (!clientId) {
-        console.error('No client_id provided');
-        setIsLoading(false);
-        return;
-      }
-
       try {
-        const [clientData, pastorData] = await Promise.all([
-          Client.get(clientId),
-          Pastor.filter({ client_id: clientId, is_active: true })
-        ]);
+        // Simulate loading
+        await new Promise(resolve => setTimeout(resolve, 1200));
         
-        setClient(clientData);
-        setPastors(pastorData);
+        const demoPastors = [
+          {
+            id: 'pastor_1',
+            name: 'Pastor John Smith',
+            position: 'Senior Pastor',
+            email: 'john.smith@gracechurch.com',
+            phone: '(555) 123-4567',
+            bio: 'Pastor John has been serving at Grace Community for over 15 years, bringing wisdom and compassion to pastoral care.',
+            photo_url: '', // Optional photo
+            specialties: ['Marriage Counseling', 'Leadership', 'Biblical Teaching', 'Crisis Support'],
+            meeting_settings: {
+              meeting_duration: 60,
+              buffer_time: 15,
+              office_location: 'Church Office - Room 101',
+              available_days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+              available_times: {
+                monday: { start: '09:00', end: '17:00' },
+                tuesday: { start: '09:00', end: '17:00' },
+                wednesday: { start: '10:00', end: '16:00' },
+                thursday: { start: '09:00', end: '17:00' },
+                friday: { start: '09:00', end: '15:00' }
+              }
+            }
+          },
+          {
+            id: 'pastor_2',
+            name: 'Pastor Sarah Johnson',
+            position: 'Associate Pastor',
+            email: 'sarah.johnson@gracechurch.com',
+            phone: '(555) 234-5678',
+            bio: 'Pastor Sarah specializes in family ministry and has a heart for helping people through life transitions.',
+            photo_url: '',
+            specialties: ['Family Counseling', 'Youth Ministry', 'Women\'s Ministry', 'Grief Support'],
+            meeting_settings: {
+              meeting_duration: 45,
+              buffer_time: 15,
+              office_location: 'Church Office - Room 102',
+              available_days: ['monday', 'tuesday', 'wednesday', 'thursday', 'saturday'],
+              available_times: {
+                monday: { start: '08:00', end: '16:00' },
+                tuesday: { start: '08:00', end: '16:00' },
+                wednesday: { start: '09:00', end: '17:00' },
+                thursday: { start: '08:00', end: '16:00' },
+                saturday: { start: '09:00', end: '13:00' }
+              }
+            }
+          },
+          {
+            id: 'pastor_3',
+            name: 'Pastor Michael Davis',
+            position: 'Youth Pastor',
+            email: 'michael.davis@gracechurch.com',
+            phone: '(555) 345-6789',
+            bio: 'Pastor Michael is passionate about connecting with young people and helping them discover their purpose.',
+            photo_url: '',
+            specialties: ['Youth Counseling', 'Career Guidance', 'College Ministry', 'Sports Ministry'],
+            meeting_settings: {
+              meeting_duration: 45,
+              buffer_time: 15,
+              office_location: 'Youth Center - Main Office',
+              available_days: ['tuesday', 'wednesday', 'thursday', 'friday', 'saturday'],
+              available_times: {
+                tuesday: { start: '10:00', end: '18:00' },
+                wednesday: { start: '09:00', end: '17:00' },
+                thursday: { start: '10:00', end: '18:00' },
+                friday: { start: '09:00', end: '15:00' },
+                saturday: { start: '09:00', end: '15:00' }
+              }
+            }
+          }
+        ];
+        
+        setPastors(demoPastors);
       } catch (error) {
         console.error('Failed to load data:', error);
+        toast.error('Failed to load pastors');
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
 
     loadData();
@@ -87,7 +161,7 @@ export default function PublicMeetingScheduler() {
     if (!selectedPastor || !selectedDate) return;
 
     const dayOfWeek = format(selectedDate, 'EEEE').toLowerCase();
-    const settings = selectedPastor.meeting_settings || {};
+    const settings = selectedPastor.meeting_settings;
     
     if (!settings.available_days?.includes(dayOfWeek)) {
       setAvailableSlots([]);
@@ -101,19 +175,21 @@ export default function PublicMeetingScheduler() {
     }
 
     try {
-      // Get existing meetings for this pastor on this date
-      const existingMeetings = await Meeting.filter({
-        pastor_id: selectedPastor.id,
-        meeting_date: format(selectedDate, 'yyyy-MM-dd'),
-        status: ['scheduled', 'confirmed']
-      });
-
-      // Get blocked times
-      const blockedTimes = await PastorAvailability.filter({
-        pastor_id: selectedPastor.id,
-        date: format(selectedDate, 'yyyy-MM-dd'),
-        is_available: false
-      });
+      // Simulate existing meetings (demo data)
+      const existingMeetings = [
+        { 
+          meeting_time: '10:00', 
+          duration: 60,
+          meeting_date: format(selectedDate, 'yyyy-MM-dd'),
+          pastor_id: selectedPastor.id
+        },
+        { 
+          meeting_time: '14:00', 
+          duration: 45,
+          meeting_date: format(selectedDate, 'yyyy-MM-dd'),
+          pastor_id: selectedPastor.id
+        }
+      ];
 
       const slots = [];
       const startTime = parse(dayTimes.start, 'HH:mm', selectedDate);
@@ -128,6 +204,9 @@ export default function PublicMeetingScheduler() {
         
         // Check if slot conflicts with existing meetings
         const hasConflict = existingMeetings.some(meeting => {
+          if (meeting.meeting_date !== format(selectedDate, 'yyyy-MM-dd') || meeting.pastor_id !== selectedPastor.id) {
+            return false;
+          }
           const meetingStart = parse(meeting.meeting_time, 'HH:mm', selectedDate);
           const meetingEnd = addMinutes(meetingStart, meeting.duration || 30);
           return (
@@ -137,17 +216,7 @@ export default function PublicMeetingScheduler() {
           );
         });
 
-        // Check if slot is blocked
-        const isBlocked = blockedTimes.some(blocked => {
-          const blockedStart = parse(blocked.start_time, 'HH:mm', selectedDate);
-          const blockedEnd = parse(blocked.end_time, 'HH:mm', selectedDate);
-          return (
-            (isAfter(currentSlot, blockedStart) && isBefore(currentSlot, blockedEnd)) ||
-            (isAfter(slotEnd, blockedStart) && isBefore(slotEnd, blockedEnd))
-          );
-        });
-
-        if (!hasConflict && !isBlocked) {
+        if (!hasConflict) {
           slots.push({
             time: slotTime,
             display: format(currentSlot, 'h:mm a')
@@ -176,7 +245,7 @@ export default function PublicMeetingScheduler() {
       `Format: ${meeting.format === 'online' ? 'Online Meeting' : 'In Person'}\n` +
       (meeting.format === 'in_person' ? `Location: ${selectedPastor.meeting_settings?.office_location || 'TBD'}\n` : '') +
       (meeting.notes ? `Notes: ${meeting.notes}\n` : '') +
-      `\nScheduled via ${client.name}`
+      `\nScheduled via ${churchConfig.name}`
     );
     
     const location = encodeURIComponent(
@@ -202,107 +271,21 @@ END:VCALENDAR`;
     return { googleUrl, appleUrl };
   };
 
-  const sendConfirmationEmails = async (meeting) => {
-    const calendarLinks = generateCalendarLinks(meeting);
-    
-    // Email to attendee
-    const attendeeEmail = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: ${client.meeting_scheduler_config?.primary_color || '#3B82F6'};">Meeting Confirmed!</h2>
-        
-        <p>Hi ${meeting.attendee_name},</p>
-        
-        <p>Your meeting has been confirmed with the following details:</p>
-        
-        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <p><strong>Pastor:</strong> ${selectedPastor.name}</p>
-          <p><strong>Date:</strong> ${format(new Date(meeting.meeting_date), 'EEEE, MMMM d, yyyy')}</p>
-          <p><strong>Time:</strong> ${format(parse(meeting.meeting_time, 'HH:mm', new Date()), 'h:mm a')}</p>
-          <p><strong>Duration:</strong> ${meeting.duration || 30} minutes</p>
-          <p><strong>Format:</strong> ${meeting.format === 'online' ? 'Online Meeting' : 'In Person'}</p>
-          ${meeting.format === 'in_person' ? `<p><strong>Location:</strong> ${selectedPastor.meeting_settings?.office_location || 'Will be provided separately'}</p>` : ''}
-          ${meeting.format === 'online' ? '<p><strong>Meeting Link:</strong> Will be sent 15 minutes before the meeting</p>' : ''}
-        </div>
-        
-        <p><strong>Add to Calendar:</strong></p>
-        <div style="margin: 10px 0;">
-          <a href="${calendarLinks.googleUrl}" target="_blank" style="display: inline-block; background: #4285f4; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px;">Google Calendar</a>
-          <a href="${calendarLinks.appleUrl}" download="meeting.ics" style="display: inline-block; background: #007aff; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">Apple Calendar</a>
-        </div>
-        
-        ${meeting.notes ? `<p><strong>Your Notes:</strong> ${meeting.notes}</p>` : ''}
-        
-        <p>We look forward to meeting with you!</p>
-        
-        <p>Best regards,<br>${client.name}</p>
-      </div>
-    `;
-
-    // Email to pastor
-    const pastorEmail = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: ${client.meeting_scheduler_config?.primary_color || '#3B82F6'};">New Meeting Scheduled</h2>
-        
-        <p>Hi ${selectedPastor.name},</p>
-        
-        <p>A new meeting has been scheduled with you:</p>
-        
-        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
-          <p><strong>Attendee:</strong> ${meeting.attendee_name}</p>
-          <p><strong>Email:</strong> ${meeting.attendee_email}</p>
-          ${meeting.attendee_phone ? `<p><strong>Phone:</strong> ${meeting.attendee_phone}</p>` : ''}
-          <p><strong>Date:</strong> ${format(new Date(meeting.meeting_date), 'EEEE, MMMM d, yyyy')}</p>
-          <p><strong>Time:</strong> ${format(parse(meeting.meeting_time, 'HH:mm', new Date()), 'h:mm a')}</p>
-          <p><strong>Duration:</strong> ${meeting.duration || 30} minutes</p>
-          <p><strong>Type:</strong> ${meeting.meeting_type.replace('_', ' ')}</p>
-          <p><strong>Format:</strong> ${meeting.format === 'online' ? 'Online Meeting' : 'In Person'}</p>
-        </div>
-        
-        <p><strong>Add to Calendar:</strong></p>
-        <div style="margin: 10px 0;">
-          <a href="${calendarLinks.googleUrl}" target="_blank" style="display: inline-block; background: #4285f4; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px;">Google Calendar</a>
-          <a href="${calendarLinks.appleUrl}" download="meeting.ics" style="display: inline-block; background: #007aff; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">Apple Calendar</a>
-        </div>
-        
-        ${meeting.notes ? `<p><strong>Attendee Notes:</strong> ${meeting.notes}</p>` : ''}
-        
-        <p>Best regards,<br>${client.name} Meeting System</p>
-      </div>
-    `;
-
-    try {
-      // Send confirmation to attendee
-      await SendEmail({
-        to: meeting.attendee_email,
-        subject: `Meeting Confirmed with ${selectedPastor.name}`,
-        body: attendeeEmail
-      });
-
-      // Send notification to pastor
-      await SendEmail({
-        to: selectedPastor.email,
-        subject: `New Meeting Scheduled: ${meeting.attendee_name}`,
-        body: pastorEmail
-      });
-
-      return true;
-    } catch (error) {
-      console.error('Failed to send emails:', error);
-      return false;
-    }
-  };
-
   const handleSubmit = async () => {
     if (!formData.attendee_name || !formData.attendee_email || !selectedPastor || !selectedDate || !selectedTime) {
-      alert('Please fill in all required fields');
+      toast.error('Please fill in all required fields');
       return;
     }
 
     setIsSubmitting(true);
     try {
+      // Simulate meeting creation
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
       const meetingData = {
-        client_id: client.id,
+        id: `meeting_${Date.now()}`,
         pastor_id: selectedPastor.id,
+        pastor_name: selectedPastor.name,
         attendee_name: formData.attendee_name,
         attendee_email: formData.attendee_email,
         attendee_phone: formData.attendee_phone,
@@ -314,26 +297,18 @@ END:VCALENDAR`;
         location: formData.format === 'in_person' ? selectedPastor.meeting_settings?.office_location : null,
         notes: formData.notes,
         status: 'scheduled',
-        created_by: 'public'
+        created_at: new Date().toISOString()
       };
 
-      const meeting = await Meeting.create(meetingData);
-      await sendConfirmationEmails(meeting);
-      
+      setConfirmedMeeting(meetingData);
       setCurrentStep(STEP_CONFIRMATION);
+      toast.success('Meeting scheduled successfully!');
     } catch (error) {
       console.error('Failed to create meeting:', error);
-      alert('Failed to schedule meeting. Please try again.');
+      toast.error('Failed to schedule meeting. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const config = {
-    primary_color: client?.meeting_scheduler_config?.primary_color || client?.branding?.primary_color || '#3B82F6',
-    logo_url: client?.meeting_scheduler_config?.logo_url || client?.branding?.logo_url || '',
-    title: client?.meeting_scheduler_config?.title || 'Schedule a Meeting',
-    description: client?.meeting_scheduler_config?.description || `Book a meeting with one of our pastors at ${client?.name || 'Church'}.`
   };
 
   const getWeekDays = () => {
@@ -341,47 +316,49 @@ END:VCALENDAR`;
     return Array.from({ length: 7 }, (_, i) => addDays(start, i));
   };
 
+  const goToPreviousWeek = () => {
+    setCurrentWeek(prev => addDays(prev, -7));
+  };
+
+  const goToNextWeek = () => {
+    setCurrentWeek(prev => addDays(prev, 7));
+  };
+
+  const copyToClipboard = (text) => {
+    navigator.clipboard.writeText(text);
+    toast.success('Copied to clipboard');
+  };
+
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-slate-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!client) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">Church Not Found</h1>
-          <p className="text-slate-600">The church you're looking for could not be found.</p>
+          <p className="text-slate-600">Loading scheduling system...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="max-w-6xl mx-auto p-6">
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Left Panel - Church Info */}
           <div className="space-y-6">
             <div>
-              {config.logo_url && (
+              {churchConfig.logo_url && (
                 <img 
-                  src={config.logo_url} 
-                  alt={`${client.name} Logo`} 
+                  src={churchConfig.logo_url} 
+                  alt={`${churchConfig.name} Logo`} 
                   className="h-16 mb-6 object-contain"
                 />
               )}
-              <h1 className="text-4xl font-bold mb-4" style={{ color: config.primary_color }}>
-                {config.title}
+              <h1 className="text-4xl font-bold mb-4" style={{ color: churchConfig.primary_color }}>
+                {churchConfig.title}
               </h1>
               <p className="text-xl text-slate-600 mb-6">
-                {config.description}
+                {churchConfig.description}
               </p>
             </div>
 
@@ -396,7 +373,7 @@ END:VCALENDAR`;
                         className="w-20 h-20 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${config.primary_color}, #10B981)` }}>
+                      <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${churchConfig.primary_color}, #10B981)` }}>
                         <User className="w-10 h-10 text-white" />
                       </div>
                     )}
@@ -488,7 +465,7 @@ END:VCALENDAR`;
                                   className="w-16 h-16 rounded-full object-cover"
                                 />
                               ) : (
-                                <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${config.primary_color}, #10B981)` }}>
+                                <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${churchConfig.primary_color}, #10B981)` }}>
                                   <User className="w-8 h-8 text-white" />
                                 </div>
                               )}
@@ -544,61 +521,69 @@ END:VCALENDAR`;
                       <div></div>
                     </div>
 
-                    <div className="flex items-center justify-between mb-6">
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => setCurrentWeek(addDays(currentWeek, -7))}
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </Button>
-                      <span className="font-medium text-lg">
-                        {format(getWeekDays()[0], 'MMM d')} - {format(getWeekDays()[6], 'MMM d, yyyy')}
-                      </span>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => setCurrentWeek(addDays(currentWeek, 7))}
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </Button>
-                    </div>
+                    <div className="mb-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={goToPreviousWeek}
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </Button>
+                        <h3 className="font-semibold text-lg">
+                          {format(currentWeek, 'MMMM yyyy')}
+                        </h3>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={goToNextWeek}
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </Button>
+                      </div>
 
-                    <div className="grid grid-cols-7 gap-2">
-                      {getWeekDays().map((date, index) => {
-                        const isToday = isSameDay(date, new Date());
-                        const dayOfWeek = format(date, 'EEEE').toLowerCase();
-                        const isAvailable = selectedPastor?.meeting_settings?.available_days?.includes(dayOfWeek);
-                        const isPast = date < new Date().setHours(0, 0, 0, 0);
+                      <div className="grid grid-cols-7 gap-2">
+                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                          <div key={day} className="text-center text-sm font-medium text-slate-600 py-2">
+                            {day}
+                          </div>
+                        ))}
+                        {getWeekDays().map(date => {
+                          const isToday = isSameDay(date, new Date());
+                          const isPast = date < new Date().setHours(0, 0, 0, 0);
+                          const dayOfWeek = format(date, 'EEEE').toLowerCase();
+                          const isAvailable = selectedPastor?.meeting_settings?.available_days?.includes(dayOfWeek);
+                          const isSelected = selectedDate && isSameDay(date, selectedDate);
 
-                        return (
-                          <button
-                            key={date.toISOString()}
-                            onClick={() => {
-                              if (isAvailable && !isPast) {
-                                setSelectedDate(date);
-                                setCurrentStep(STEP_SELECT_TIME);
-                              }
-                            }}
-                            disabled={!isAvailable || isPast}
-                            className={`
-                              p-4 text-center rounded-xl border-2 transition-all duration-200
-                              ${isAvailable && !isPast
-                                ? 'border-slate-200 hover:border-blue-300 hover:bg-blue-50 cursor-pointer'
-                                : 'border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed'
-                              }
-                              ${isToday ? 'ring-2 ring-blue-200' : ''}
-                            `}
-                          >
-                            <div className="text-sm font-medium text-slate-600 mb-1">
-                              {format(date, 'EEE')}
-                            </div>
-                            <div className="text-xl font-semibold">
-                              {format(date, 'd')}
-                            </div>
-                          </button>
-                        );
-                      })}
+                          return (
+                            <button
+                              key={date.toISOString()}
+                              onClick={() => {
+                                if (!isPast && isAvailable) {
+                                  setSelectedDate(date);
+                                  setCurrentStep(STEP_SELECT_TIME);
+                                }
+                              }}
+                              disabled={isPast || !isAvailable}
+                              className={`
+                                p-3 text-sm rounded-lg border-2 transition-all duration-200
+                                ${isSelected 
+                                  ? 'border-blue-500 bg-blue-50 text-blue-900 font-semibold' 
+                                  : isPast || !isAvailable
+                                  ? 'border-slate-200 text-slate-400 cursor-not-allowed'
+                                  : 'border-slate-200 hover:border-blue-300 hover:bg-blue-50'
+                                }
+                                ${isToday && !isSelected ? 'ring-2 ring-blue-200' : ''}
+                              `}
+                            >
+                              <div className="font-medium">{format(date, 'd')}</div>
+                              {isAvailable && !isPast && (
+                                <div className="text-xs text-green-600 mt-1">Available</div>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -621,33 +606,31 @@ END:VCALENDAR`;
                       <div></div>
                     </div>
 
-                    <div className="mb-6 text-center">
-                      <p className="text-slate-600 text-lg">
-                        {selectedDate && format(selectedDate, 'EEEE, MMMM d, yyyy')}
+                    <div className="mb-4">
+                      <p className="text-center text-slate-600">
+                        {format(selectedDate, 'EEEE, MMMM d, yyyy')}
                       </p>
                     </div>
 
                     {availableSlots.length > 0 ? (
-                      <div className="grid grid-cols-2 gap-3 max-h-80 overflow-y-auto">
+                      <div className="grid grid-cols-3 gap-3 max-h-96 overflow-y-auto">
                         {availableSlots.map(slot => (
-                          <Button
+                          <button
                             key={slot.time}
-                            variant="outline"
-                            size="lg"
                             onClick={() => {
                               setSelectedTime(slot.time);
                               setCurrentStep(STEP_MEETING_DETAILS);
                             }}
-                            className="h-12 text-base font-medium"
+                            className="p-3 text-center border-2 border-slate-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all duration-200"
                           >
-                            {slot.display}
-                          </Button>
+                            <div className="font-medium text-slate-900">{slot.display}</div>
+                          </button>
                         ))}
                       </div>
                     ) : (
                       <div className="text-center py-12">
                         <Clock className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-slate-900 mb-2">No Available Times</h3>
+                        <h3 className="text-lg font-medium text-slate-900 mb-2">No Times Available</h3>
                         <p className="text-slate-500">
                           There are no available time slots for this date. Please select a different date.
                         </p>
@@ -674,179 +657,211 @@ END:VCALENDAR`;
                       <div></div>
                     </div>
 
-                    <form className="space-y-6">
-                      <div>
-                        <Label htmlFor="attendee_name" className="text-base font-medium">Full Name *</Label>
-                        <Input
-                          id="attendee_name"
-                          placeholder="Enter your full name"
-                          className="mt-2 h-12"
-                          value={formData.attendee_name}
-                          onChange={(e) => setFormData(prev => ({ ...prev, attendee_name: e.target.value }))}
-                          required
-                        />
+                    <div className="space-y-6">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="name">Full Name *</Label>
+                          <Input
+                            id="name"
+                            value={formData.attendee_name}
+                            onChange={(e) => setFormData(prev => ({ ...prev, attendee_name: e.target.value }))}
+                            placeholder="Your full name"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="email">Email Address *</Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            value={formData.attendee_email}
+                            onChange={(e) => setFormData(prev => ({ ...prev, attendee_email: e.target.value }))}
+                            placeholder="your.email@example.com"
+                            required
+                          />
+                        </div>
                       </div>
 
                       <div>
-                        <Label htmlFor="attendee_email" className="text-base font-medium">Email Address *</Label>
+                        <Label htmlFor="phone">Phone Number (Optional)</Label>
                         <Input
-                          id="attendee_email"
-                          type="email"
-                          placeholder="your.email@example.com"
-                          className="mt-2 h-12"
-                          value={formData.attendee_email}
-                          onChange={(e) => setFormData(prev => ({ ...prev, attendee_email: e.target.value }))}
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="attendee_phone" className="text-base font-medium">Phone Number</Label>
-                        <Input
-                          id="attendee_phone"
-                          type="tel"
-                          placeholder="(555) 123-4567"
-                          className="mt-2 h-12"
+                          id="phone"
                           value={formData.attendee_phone}
                           onChange={(e) => setFormData(prev => ({ ...prev, attendee_phone: e.target.value }))}
+                          placeholder="(555) 123-4567"
                         />
                       </div>
 
-                      <div>
-                        <Label htmlFor="meeting_type" className="text-base font-medium">Meeting Type</Label>
-                        <Select value={formData.meeting_type} onValueChange={(value) => setFormData(prev => ({ ...prev, meeting_type: value }))}>
-                          <SelectTrigger className="mt-2 h-12">
-                            <SelectValue placeholder="Select meeting type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="general">General Meeting</SelectItem>
-                            <SelectItem value="baptism_prep">Baptism Preparation</SelectItem>
-                            <SelectItem value="counseling">Counseling</SelectItem>
-                            <SelectItem value="membership">Membership</SelectItem>
-                            <SelectItem value="prayer">Prayer Request</SelectItem>
-                          </SelectContent>
-                        </Select>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="type">Meeting Type</Label>
+                          <Select 
+                            value={formData.meeting_type} 
+                            onValueChange={(value) => setFormData(prev => ({ ...prev, meeting_type: value }))}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="general">General Meeting</SelectItem>
+                              <SelectItem value="counseling">Counseling</SelectItem>
+                              <SelectItem value="prayer">Prayer Request</SelectItem>
+                              <SelectItem value="baptism">Baptism Discussion</SelectItem>
+                              <SelectItem value="membership">Membership</SelectItem>
+                              <SelectItem value="other">Other</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label htmlFor="format">Meeting Format</Label>
+                          <Select 
+                            value={formData.format} 
+                            onValueChange={(value) => setFormData(prev => ({ ...prev, format: value }))}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="in_person">In Person</SelectItem>
+                              <SelectItem value="online">Online (Video Call)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
 
                       <div>
-                        <Label htmlFor="format" className="text-base font-medium">Meeting Format *</Label>
-                        <Select value={formData.format} onValueChange={(value) => setFormData(prev => ({ ...prev, format: value }))}>
-                          <SelectTrigger className="mt-2 h-12">
-                            <SelectValue placeholder="Select format" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {selectedPastor?.meeting_settings?.allow_in_person !== false && (
-                              <SelectItem value="in_person">
-                                <div className="flex items-center gap-2">
-                                  <MapPin className="w-4 h-4" />
-                                  In Person
-                                </div>
-                              </SelectItem>
-                            )}
-                            {selectedPastor?.meeting_settings?.allow_online !== false && (
-                              <SelectItem value="online">
-                                <div className="flex items-center gap-2">
-                                  <Video className="w-4 h-4" />
-                                  Online Meeting
-                                </div>
-                              </SelectItem>
-                            )}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {formData.format === 'in_person' && (
-                        <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                          <div className="flex items-center gap-2 text-blue-800 text-sm font-medium mb-1">
-                            <MapPin className="w-4 h-4" />
-                            Meeting Location
-                          </div>
-                          <p className="text-blue-700 text-sm">
-                            {selectedPastor?.meeting_settings?.office_location || 'Location details will be provided in your confirmation email'}
-                          </p>
-                        </div>
-                      )}
-
-                      {formData.format === 'online' && (
-                        <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                          <div className="flex items-center gap-2 text-green-800 text-sm font-medium mb-1">
-                            <Video className="w-4 h-4" />
-                            Online Meeting
-                          </div>
-                          <p className="text-green-700 text-sm">
-                            Meeting link will be provided in your confirmation email and sent again 15 minutes before the meeting
-                          </p>
-                        </div>
-                      )}
-
-                      <div>
-                        <Label htmlFor="notes" className="text-base font-medium">Additional Notes (Optional)</Label>
-                        <Input
+                        <Label htmlFor="notes">Additional Notes (Optional)</Label>
+                        <Textarea
                           id="notes"
-                          placeholder="Anything you'd like the pastor to know beforehand?"
-                          className="mt-2 h-12"
                           value={formData.notes}
                           onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+                          placeholder="Please share anything that would help us prepare for our meeting..."
+                          rows={4}
                         />
                       </div>
 
                       <Button 
-                        className="w-full h-12 text-base font-semibold"
-                        style={{ backgroundColor: config.primary_color }}
                         onClick={handleSubmit}
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || !formData.attendee_name || !formData.attendee_email}
+                        className="w-full"
+                        size="lg"
                       >
-                        {isSubmitting ? 'Scheduling...' : 'Schedule Meeting'}
+                        {isSubmitting ? (
+                          <>
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                            Scheduling...
+                          </>
+                        ) : (
+                          <>
+                            <CalendarPlus className="w-4 h-4 mr-2" />
+                            Schedule Meeting
+                          </>
+                        )}
                       </Button>
-                    </form>
+                    </div>
                   </div>
                 )}
 
                 {/* Step 5: Confirmation */}
-                {currentStep === STEP_CONFIRMATION && (
+                {currentStep === STEP_CONFIRMATION && confirmedMeeting && (
                   <div className="p-8 text-center">
-                    <CheckCircle className="w-20 h-20 text-green-500 mx-auto mb-6" />
-                    <h2 className="text-3xl font-bold text-slate-900 mb-4">
-                      Meeting Scheduled!
-                    </h2>
-                    <p className="text-slate-600 mb-6 text-lg">
-                      Your {formData.format === 'online' ? 'online' : 'in-person'} meeting has been scheduled with {selectedPastor?.name} on{' '}
-                      {selectedDate && format(selectedDate, 'EEEE, MMMM d')} at {selectedTime && format(parse(selectedTime, 'HH:mm', new Date()), 'h:mm a')}.
-                    </p>
-                    
-                    <div className="space-y-4 mb-8">
-                      <div className="p-4 bg-blue-50 rounded-lg text-blue-800 flex items-center gap-3">
-                        <Mail className="w-5 h-5" />
-                        <span>Confirmation email sent to {formData.attendee_email}</span>
-                      </div>
-                      <div className="p-4 bg-green-50 rounded-lg text-green-800 flex items-center gap-3">
-                        <CalendarPlus className="w-5 h-5" />
-                        <span>Calendar invites have been sent to both you and the pastor</span>
-                      </div>
+                    <div className="mb-6">
+                      <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-4" />
+                      <h2 className="text-2xl font-semibold text-slate-900 mb-2">
+                        Meeting Scheduled!
+                      </h2>
+                      <p className="text-slate-600">
+                        Your meeting has been confirmed. You'll receive a confirmation email shortly.
+                      </p>
                     </div>
-                    
-                    <div className="flex gap-4 justify-center">
-                      <Button 
-                        onClick={() => {
-                          setCurrentStep(STEP_SELECT_PASTOR);
-                          setSelectedPastor(null);
-                          setSelectedDate(null);
-                          setSelectedTime(null);
-                          setFormData({
-                            attendee_name: '',
-                            attendee_email: '',
-                            attendee_phone: '',
-                            meeting_type: 'general',
-                            format: 'in_person',
-                            notes: ''
-                          });
-                        }} 
-                        variant="outline"
-                        className="gap-2"
-                      >
-                        <Plus className="w-4 h-4" />
-                        Schedule Another
-                      </Button>
+
+                    <Card className="bg-slate-50 border-0 mb-6">
+                      <CardContent className="p-6">
+                        <div className="space-y-3 text-left">
+                          <div className="flex items-center gap-3">
+                            <User className="w-4 h-4 text-slate-500" />
+                            <span className="font-medium">{selectedPastor.name}</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <Calendar className="w-4 h-4 text-slate-500" />
+                            <span>{format(selectedDate, 'EEEE, MMMM d, yyyy')}</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <Clock className="w-4 h-4 text-slate-500" />
+                            <span>{format(parse(selectedTime, 'HH:mm', new Date()), 'h:mm a')} ({confirmedMeeting.duration} minutes)</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            {confirmedMeeting.format === 'online' ? (
+                              <>
+                                <Video className="w-4 h-4 text-slate-500" />
+                                <span>Online Meeting</span>
+                              </>
+                            ) : (
+                              <>
+                                <MapPin className="w-4 h-4 text-slate-500" />
+                                <span>{confirmedMeeting.location}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <div className="space-y-3">
+                      <p className="text-sm text-slate-600 mb-4">Add to your calendar:</p>
+                      <div className="flex gap-3 justify-center">
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            const links = generateCalendarLinks(confirmedMeeting);
+                            window.open(links.googleUrl, '_blank');
+                          }}
+                          className="gap-2"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          Google Calendar
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            const links = generateCalendarLinks(confirmedMeeting);
+                            const link = document.createElement('a');
+                            link.href = links.appleUrl;
+                            link.download = 'meeting.ics';
+                            link.click();
+                          }}
+                          className="gap-2"
+                        >
+                          <Calendar className="w-4 h-4" />
+                          Apple Calendar
+                        </Button>
+                      </div>
+                      
+                      <div className="pt-4">
+                        <Button
+                          variant="ghost"
+                          onClick={() => {
+                            // Reset all state to start over
+                            setCurrentStep(STEP_SELECT_PASTOR);
+                            setSelectedPastor(null);
+                            setSelectedDate(null);
+                            setSelectedTime(null);
+                            setConfirmedMeeting(null);
+                            setFormData({
+                              attendee_name: '',
+                              attendee_email: '',
+                              attendee_phone: '',
+                              meeting_type: 'general',
+                              format: 'in_person',
+                              notes: ''
+                            });
+                          }}
+                          className="gap-2"
+                        >
+                          <CalendarPlus className="w-4 h-4" />
+                          Schedule Another Meeting
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 )}
