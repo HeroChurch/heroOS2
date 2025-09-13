@@ -1,19 +1,24 @@
 import { base44 } from './base44Client';
 
+// Create safe fallbacks for when SDK is not authenticated
+const createSafeEntityWrapper = (entityName) => {
+  return base44?.entities?.[entityName] || {
+    findMany: () => Promise.resolve([]),
+    findOne: () => Promise.resolve(null),
+    create: () => Promise.resolve(null),
+    update: () => Promise.resolve(null),
+    delete: () => Promise.resolve(null),
+  };
+};
 
-export const Visit = base44.entities.Visit;
+export const Visit = createSafeEntityWrapper('Visit');
 
-export const Plan = base44.entities.Plan;
-
-export const Subscription = base44.entities.Subscription;
-
-export const FollowUpCampaign = base44.entities.FollowUpCampaign;
-
-export const FollowUpLog = base44.entities.FollowUpLog;
-
-export const EmailTemplate = base44.entities.EmailTemplate;
-
-export const Ministry = base44.entities.Ministry;
+export const Plan = createSafeEntityWrapper('Plan');
+export const Subscription = createSafeEntityWrapper('Subscription');
+export const FollowUpCampaign = createSafeEntityWrapper('FollowUpCampaign');
+export const FollowUpLog = createSafeEntityWrapper('FollowUpLog');
+export const EmailTemplate = createSafeEntityWrapper('EmailTemplate');
+export const Ministry = createSafeEntityWrapper('Ministry');
 
 export const KidsCheckIn = base44.entities.KidsCheckIn;
 
