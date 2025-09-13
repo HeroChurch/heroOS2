@@ -22,7 +22,7 @@ import VisitForm from '../components/visits/VisitForm';
 import VisitorImporter from '../components/visits/VisitorImporter';
 import VisitCard from '../components/visits/VisitCard';
 
-export default function VisitsPage() {
+export default function Visits() {
     const [visits, setVisits] = useState([]);
     const [client, setClient] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -36,21 +36,50 @@ export default function VisitsPage() {
         if (!client) return;
         setIsLoading(true);
         try {
-            const filter = { client_id: client.id };
-            // This is a simplified search. A real implementation might need a backend search endpoint.
-            // For now, we filter what we can on the client or rely on basic filtering.
-            // This part is complex to implement fully without backend text search.
-            const fetchedVisits = await Visit.filter(filter, "-visit_date");
-            let filtered = fetchedVisits;
+            // Use demo visit data without API calls
+            const demoVisits = [
+                {
+                    id: 'visit1',
+                    visitor_name: 'John Smith',
+                    visitor_email: 'john@example.com',
+                    visitor_phone: '(555) 123-4567',
+                    visit_date: '2024-01-15',
+                    campus: 'Main Campus',
+                    service_time: 'Sunday 11:00 AM Service',
+                    status: 'confirmed',
+                    client_id: client.id,
+                    created_date: '2024-01-10',
+                    notes: 'First time visitor, interested in small groups',
+                    tags: ['First Time Visitor']
+                },
+                {
+                    id: 'visit2',
+                    visitor_name: 'Sarah Johnson',
+                    visitor_email: 'sarah@example.com',
+                    visitor_phone: '(555) 987-6543',
+                    visit_date: '2024-01-22',
+                    campus: 'North Campus',
+                    service_time: 'Sunday 9:00 AM Service',
+                    status: 'confirmed',
+                    client_id: client.id,
+                    created_date: '2024-01-18',
+                    notes: 'Returning visitor, family with kids',
+                    tags: ['Returning Guest']
+                }
+            ];
+
+            // Apply search filter if provided
+            let filtered = demoVisits;
             if (term) {
-                filtered = fetchedVisits.filter(v => 
+                filtered = demoVisits.filter(v => 
                     v.visitor_name.toLowerCase().includes(term.toLowerCase()) ||
                     (v.visitor_email && v.visitor_email.toLowerCase().includes(term.toLowerCase()))
                 );
             }
             setVisits(filtered);
         } catch (error) {
-            toast.error('Failed to load visits.');
+            console.error('Error loading visits:', error);
+            setVisits([]);
         } finally {
             setIsLoading(false);
         }
@@ -66,13 +95,27 @@ export default function VisitsPage() {
     useEffect(() => {
         const init = async () => {
             try {
-                const user = await User.me();
-                if (user.client_id) {
-                    const clientData = await Client.get(user.client_id);
-                    setClient(clientData);
-                }
+                // Use demo client data without authentication requirements
+                const demoClient = {
+                    id: 'demo-client',
+                    name: 'Demo Church Community',
+                    church_name: 'Demo Church Community',
+                    campuses: [
+                        { id: 'campus1', name: 'Main Campus', address: '123 Church St' },
+                        { id: 'campus2', name: 'North Campus', address: '456 North Ave' }
+                    ],
+                    available_services: [
+                        { id: 'service1', name: 'Sunday 9:00 AM Service' },
+                        { id: 'service2', name: 'Sunday 11:00 AM Service' },
+                        { id: 'service3', name: 'Wednesday 7:00 PM Service' }
+                    ],
+                    custom_tags: ['First Time Visitor', 'Returning Guest', 'Member', 'VIP']
+                };
+                setClient(demoClient);
             } catch (error) {
-                toast.error("Failed to load client information.");
+                console.error("Error loading client information:", error);
+                // Set empty client on error
+                setClient(null);
             }
         };
         init();
