@@ -1,185 +1,113 @@
 import { base44 } from './base44Client';
 
-
-export const processEmailAutomation = base44.functions.processEmailAutomation;
-
-export const generateAdvancedAnalytics = base44.functions.generateAdvancedAnalytics;
-
-export const sendCheckInNotification = base44.functions.sendCheckInNotification;
-
-export const widgetScript = base44.functions.widgetScript;
-
-export const createClientFromGHL = base44.functions.createClientFromGHL;
-
-export const sendBulkCampaign = base44.functions.sendBulkCampaign;
-
-export const createPayPalOrder = base44.functions.createPayPalOrder;
-
-export const capturePayPalOrder = base44.functions.capturePayPalOrder;
-
-export const sendBulkSMS = base44.functions.sendBulkSMS;
-
-export const syncToPlanningCenter = base44.functions.syncToPlanningCenter;
-
-export const syncToBreeze = base44.functions.syncToBreeze;
-
-export const syncToPushpay = base44.functions.syncToPushpay;
-
-export const syncToTithely = base44.functions.syncToTithely;
-
-export const syncToRockRMS = base44.functions.syncToRockRMS;
-
-export const syncToEkklesia360 = base44.functions.syncToEkklesia360;
-
-export const syncToZapier = base44.functions.syncToZapier;
-
-export const syncToCCB = base44.functions.syncToCCB;
-
-export const announcementBarScript = base44.functions.announcementBarScript;
-
-export const sendPrayerNotification = base44.functions.sendPrayerNotification;
-
-export const prayerWidgetScript = base44.functions.prayerWidgetScript;
-
-export const processBaptismPrepSequence = base44.functions.processBaptismPrepSequence;
-
-export const baptismWidgetScript = base44.functions.baptismWidgetScript;
-
-export const meetingSchedulerScript = base44.functions.meetingSchedulerScript;
-
-export const getLiveStreamStatus = base44.functions.getLiveStreamStatus;
-
-export const moderateMessage = base44.functions.moderateMessage;
-
-export const sendVolunteerNotification = base44.functions.sendVolunteerNotification;
-
-export const exportCampRegistrations = base44.functions.exportCampRegistrations;
-
-export const processVolunteerFollowUp = base44.functions.processVolunteerFollowUp;
-
-export const processNextStepsNudges = base44.functions.processNextStepsNudges;
-
-export const exportKnowledgeBase = base44.functions.exportKnowledgeBase;
-
-export const createStripePaymentIntent = base44.functions.createStripePaymentIntent;
-
-export const stripeWebhook = base44.functions.stripeWebhook;
-
-export const givingWidgetScript = base44.functions.givingWidgetScript;
-
-export const generateGivingStatement = base44.functions.generateGivingStatement;
-
-export const exportGivingData = base44.functions.exportGivingData;
-
-export const generateMassGivingStatements = base44.functions.generateMassGivingStatements;
-
-export const processTextToGive = base44.functions.processTextToGive;
-
-export const getClientData = base44.functions.getClientData;
-
-export const syncClientToGHL = base44.functions.syncClientToGHL;
-
-export const syncAllClientsToGHL = base44.functions.syncAllClientsToGHL;
-
-export const generateMeetingLink = base44.functions.generateMeetingLink;
-
-export const analyzeWebsite = base44.functions.analyzeWebsite;
-
-export const generateJsonLd = base44.functions.generateJsonLd;
-
-export const streamWebhookHandler = base44.functions.streamWebhookHandler;
-
-export const detectChatbot = base44.functions.detectChatbot;
-
-export const postChatMessage = base44.functions.postChatMessage;
-
-export const postToYoutubeChat = base44.functions.postToYoutubeChat;
-
-export const postToFacebookLiveChat = base44.functions.postToFacebookLiveChat;
-
-export const generateStreamKey = base44.functions.generateStreamKey;
-
-export const sendOnboardingEmail = base44.functions.sendOnboardingEmail;
-
-export const registerTenDLCBrand = base44.functions.registerTenDLCBrand;
-
-export const createSMSCampaign = base44.functions.createSMSCampaign;
-
-export const getEmailitDnsRecords = base44.functions.getEmailitDnsRecords;
-
-export const checkEmailitDomainStatus = base44.functions.checkEmailitDomainStatus;
-
-export const syncToFellowshipOne = base44.functions.syncToFellowshipOne;
-
-export const syncToMinistryPlatform = base44.functions.syncToMinistryPlatform;
-
-export const syncToElvanto = base44.functions.syncToElvanto;
-
-export const syncToQuickbooks = base44.functions.syncToQuickbooks;
-
-export const syncToXero = base44.functions.syncToXero;
-
-export const syncToMailchimp = base44.functions.syncToMailchimp;
-
-export const syncToTextInChurch = base44.functions.syncToTextInChurch;
-
-export const syncToResi = base44.functions.syncToResi;
-
-export const syncToBoxcast = base44.functions.syncToBoxcast;
-
-export const syncToSubsplash = base44.functions.syncToSubsplash;
-
-export const syncToCheckr = base44.functions.syncToCheckr;
-
-export const syncToProtectMyMinistry = base44.functions.syncToProtectMyMinistry;
-
-export const syncToLinkedIn = base44.functions.syncToLinkedIn;
-
-export const syncToTikTok = base44.functions.syncToTikTok;
-
-export const syncToGoogleMyBusiness = base44.functions.syncToGoogleMyBusiness;
-
-export const syncToYelp = base44.functions.syncToYelp;
-
-export const processIntegrationSync = base44.functions.processIntegrationSync;
-
-export const createCheckoutSession = base44.functions.createCheckoutSession;
-
-export const sendHeroTextRegistrationEmail = base44.functions.sendHeroTextRegistrationEmail;
-
-export const connectionWidgetScript = base44.functions.connectionWidgetScript;
-
-export const exportFlowSubmissions = base44.functions.exportFlowSubmissions;
-
-export const liveStreamEmbedScript = base44.functions.liveStreamEmbedScript;
-
-export const calendarWidgetScript = base44.functions.calendarWidgetScript;
-
-export const sendSingleEmail = base44.functions.sendSingleEmail;
-
-export const sendSingleSMS = base44.functions.sendSingleSMS;
-
-export const processConnectionCard = base44.functions.processConnectionCard;
-
-export const createAddonCheckout = base44.functions.createAddonCheckout;
-
-export const processTrainingSource = base44.functions.processTrainingSource;
-
-export const chatbotWidgetScript = base44.functions.chatbotWidgetScript;
-
-export const createStripeConnectOnboardingLink = base44.functions.createStripeConnectOnboardingLink;
-
-export const createConnectedAccount = base44.functions.createConnectedAccount;
-
-export const createAccountLink = base44.functions.createAccountLink;
-
-export const getAccountStatus = base44.functions.getAccountStatus;
-
-export const createProduct = base44.functions.createProduct;
-
-export const listProducts = base44.functions.listProducts;
-
-export const submitFlow = base44.functions.submitFlow;
-
-export const processDonationUnified = base44.functions.processDonationUnified;
+// Create safe fallbacks for when SDK is not authenticated
+const createSafeFunctionWrapper = (functionName) => {
+  return (...args) => {
+    if (base44?.functions?.[functionName]) {
+      return base44.functions[functionName](...args);
+    } else {
+      console.warn(`Function ${functionName} not available - authentication may be required`);
+      return Promise.resolve(null);
+    }
+  };
+};
+
+export const processEmailAutomation = createSafeFunctionWrapper('processEmailAutomation');
+
+export const generateAdvancedAnalytics = createSafeFunctionWrapper('generateAdvancedAnalytics');
+
+export const sendCheckInNotification = createSafeFunctionWrapper('sendCheckInNotification');
+
+export const widgetScript = createSafeFunctionWrapper('widgetScript');
+
+export const createClientFromGHL = createSafeFunctionWrapper('createClientFromGHL');
+
+export const sendBulkCampaign = createSafeFunctionWrapper('sendBulkCampaign');
+
+// Apply safe wrapper to all remaining functions
+export const createPayPalOrder = createSafeFunctionWrapper('createPayPalOrder');
+export const capturePayPalOrder = createSafeFunctionWrapper('capturePayPalOrder');
+export const sendBulkSMS = createSafeFunctionWrapper('sendBulkSMS');
+export const syncToPlanningCenter = createSafeFunctionWrapper('syncToPlanningCenter');
+export const syncToBreeze = createSafeFunctionWrapper('syncToBreeze');
+export const syncToPushpay = createSafeFunctionWrapper('syncToPushpay');
+export const syncToTithely = createSafeFunctionWrapper('syncToTithely');
+export const syncToRockRMS = createSafeFunctionWrapper('syncToRockRMS');
+export const syncToEkklesia360 = createSafeFunctionWrapper('syncToEkklesia360');
+export const syncToZapier = createSafeFunctionWrapper('syncToZapier');
+export const syncToCCB = createSafeFunctionWrapper('syncToCCB');
+export const announcementBarScript = createSafeFunctionWrapper('announcementBarScript');
+export const sendPrayerNotification = createSafeFunctionWrapper('sendPrayerNotification');
+export const prayerWidgetScript = createSafeFunctionWrapper('prayerWidgetScript');
+export const processBaptismPrepSequence = createSafeFunctionWrapper('processBaptismPrepSequence');
+export const baptismWidgetScript = createSafeFunctionWrapper('baptismWidgetScript');
+export const meetingSchedulerScript = createSafeFunctionWrapper('meetingSchedulerScript');
+export const getLiveStreamStatus = createSafeFunctionWrapper('getLiveStreamStatus');
+export const moderateMessage = createSafeFunctionWrapper('moderateMessage');
+export const sendVolunteerNotification = createSafeFunctionWrapper('sendVolunteerNotification');
+export const exportCampRegistrations = createSafeFunctionWrapper('exportCampRegistrations');
+export const processVolunteerFollowUp = createSafeFunctionWrapper('processVolunteerFollowUp');
+export const processNextStepsNudges = createSafeFunctionWrapper('processNextStepsNudges');
+export const exportKnowledgeBase = createSafeFunctionWrapper('exportKnowledgeBase');
+export const createStripePaymentIntent = createSafeFunctionWrapper('createStripePaymentIntent');
+export const stripeWebhook = createSafeFunctionWrapper('stripeWebhook');
+export const givingWidgetScript = createSafeFunctionWrapper('givingWidgetScript');
+export const generateGivingStatement = createSafeFunctionWrapper('generateGivingStatement');
+export const exportGivingData = createSafeFunctionWrapper('exportGivingData');
+export const generateMassGivingStatements = createSafeFunctionWrapper('generateMassGivingStatements');
+export const processTextToGive = createSafeFunctionWrapper('processTextToGive');
+export const getClientData = createSafeFunctionWrapper('getClientData');
+export const syncClientToGHL = createSafeFunctionWrapper('syncClientToGHL');
+export const syncAllClientsToGHL = createSafeFunctionWrapper('syncAllClientsToGHL');
+export const generateMeetingLink = createSafeFunctionWrapper('generateMeetingLink');
+export const analyzeWebsite = createSafeFunctionWrapper('analyzeWebsite');
+export const generateJsonLd = createSafeFunctionWrapper('generateJsonLd');
+export const streamWebhookHandler = createSafeFunctionWrapper('streamWebhookHandler');
+export const detectChatbot = createSafeFunctionWrapper('detectChatbot');
+export const postChatMessage = createSafeFunctionWrapper('postChatMessage');
+export const postToYoutubeChat = createSafeFunctionWrapper('postToYoutubeChat');
+export const postToFacebookLiveChat = createSafeFunctionWrapper('postToFacebookLiveChat');
+export const generateStreamKey = createSafeFunctionWrapper('generateStreamKey');
+export const sendOnboardingEmail = createSafeFunctionWrapper('sendOnboardingEmail');
+export const registerTenDLCBrand = createSafeFunctionWrapper('registerTenDLCBrand');
+export const createSMSCampaign = createSafeFunctionWrapper('createSMSCampaign');
+export const getEmailitDnsRecords = createSafeFunctionWrapper('getEmailitDnsRecords');
+export const checkEmailitDomainStatus = createSafeFunctionWrapper('checkEmailitDomainStatus');
+export const syncToFellowshipOne = createSafeFunctionWrapper('syncToFellowshipOne');
+export const syncToMinistryPlatform = createSafeFunctionWrapper('syncToMinistryPlatform');
+export const syncToElvanto = createSafeFunctionWrapper('syncToElvanto');
+export const syncToQuickbooks = createSafeFunctionWrapper('syncToQuickbooks');
+export const syncToXero = createSafeFunctionWrapper('syncToXero');
+export const syncToMailchimp = createSafeFunctionWrapper('syncToMailchimp');
+export const syncToTextInChurch = createSafeFunctionWrapper('syncToTextInChurch');
+export const syncToResi = createSafeFunctionWrapper('syncToResi');
+export const syncToBoxcast = createSafeFunctionWrapper('syncToBoxcast');
+export const syncToSubsplash = createSafeFunctionWrapper('syncToSubsplash');
+export const syncToCheckr = createSafeFunctionWrapper('syncToCheckr');
+export const syncToProtectMyMinistry = createSafeFunctionWrapper('syncToProtectMyMinistry');
+export const syncToLinkedIn = createSafeFunctionWrapper('syncToLinkedIn');
+export const syncToTikTok = createSafeFunctionWrapper('syncToTikTok');
+export const syncToGoogleMyBusiness = createSafeFunctionWrapper('syncToGoogleMyBusiness');
+export const syncToYelp = createSafeFunctionWrapper('syncToYelp');
+export const processIntegrationSync = createSafeFunctionWrapper('processIntegrationSync');
+export const createCheckoutSession = createSafeFunctionWrapper('createCheckoutSession');
+export const sendHeroTextRegistrationEmail = createSafeFunctionWrapper('sendHeroTextRegistrationEmail');
+export const connectionWidgetScript = createSafeFunctionWrapper('connectionWidgetScript');
+export const exportFlowSubmissions = createSafeFunctionWrapper('exportFlowSubmissions');
+export const liveStreamEmbedScript = createSafeFunctionWrapper('liveStreamEmbedScript');
+export const calendarWidgetScript = createSafeFunctionWrapper('calendarWidgetScript');
+export const sendSingleEmail = createSafeFunctionWrapper('sendSingleEmail');
+export const sendSingleSMS = createSafeFunctionWrapper('sendSingleSMS');
+export const processConnectionCard = createSafeFunctionWrapper('processConnectionCard');
+export const createAddonCheckout = createSafeFunctionWrapper('createAddonCheckout');
+export const processTrainingSource = createSafeFunctionWrapper('processTrainingSource');
+export const chatbotWidgetScript = createSafeFunctionWrapper('chatbotWidgetScript');
+export const createStripeConnectOnboardingLink = createSafeFunctionWrapper('createStripeConnectOnboardingLink');
+export const createConnectedAccount = createSafeFunctionWrapper('createConnectedAccount');
+export const createAccountLink = createSafeFunctionWrapper('createAccountLink');
+export const getAccountStatus = createSafeFunctionWrapper('getAccountStatus');
+export const createProduct = createSafeFunctionWrapper('createProduct');
+export const listProducts = createSafeFunctionWrapper('listProducts');
+export const submitFlow = createSafeFunctionWrapper('submitFlow');
+export const processDonationUnified = createSafeFunctionWrapper('processDonationUnified');
 
