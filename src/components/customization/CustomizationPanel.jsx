@@ -30,7 +30,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, SortableContext, useSortable, verticalListSortingStrategy } from '@hello-pangea/dnd';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
 import ColorPicker from './ColorPicker';
 import AvailableServiceManager from './AvailableServiceManager';
