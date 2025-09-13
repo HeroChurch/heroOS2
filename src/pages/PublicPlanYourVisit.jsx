@@ -15,19 +15,13 @@ export default function PublicPlanYourVisit() {
 
     useEffect(() => {
         const params = new URLSearchParams(location.search);
-        const clientId = params.get('client_id');
-
-        if (!clientId) {
-            setError("Client ID is missing. This page cannot be loaded.");
-            setIsLoading(false);
-            return;
-        }
+        const clientId = params.get('client_id') || 'demo_client_123';
 
         const loadData = async () => {
             try {
                 // Use demo client data without authentication requirements
                 const demoClient = {
-                    id: clientId || 'demo-client',
+                    id: clientId,
                     name: 'Demo Church Community',
                     church_name: 'Demo Church Community',
                     branding: {
