@@ -186,21 +186,56 @@ export default function EventForm({ event, clientId, onSuccess, onCancel }) { //
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    // Validation before submission
+    if (!formData.name.trim()) {
+      alert('Event name is required');
+      return;
+    }
+    
+    if (!formData.start_date) {
+      alert('Start date is required');
+      return;
+    }
+    
+    if (!clientId) {
+      alert('Client information is not loaded. Please try again.');
+      return;
+    }
+    
+    // Helper function to safely parse integers
+    const safeParseInt = (value) => {
+      if (!value || value === '') return null;
+      const parsed = parseInt(value, 10);
+      return isNaN(parsed) ? null : parsed;
+    };
+    
+    // Helper function to safely parse floats
+    const safeParseFloat = (value) => {
+      if (!value || value === '') return 0;
+      const parsed = parseFloat(value);
+      return isNaN(parsed) ? 0 : parsed;
+    };
+    
+    // Helper function to safely convert dates
+    const safeDate = (dateString) => {
+      if (!dateString) return null;
+      const date = new Date(dateString);
+      return isNaN(date.getTime()) ? null : date.toISOString();
+    };
+    
     // Ensure dates are converted to ISO string before parsing numbers
     const dataToSubmit = {
       ...formData,
       client_id: clientId,
-      start_date: formData.start_date ? new Date(formData.start_date).toISOString() : null,
-      end_date: formData.end_date ? new Date(formData.end_date).toISOString() : null,
-      registration_deadline: formData.registration_deadline ? 
-        new Date(formData.registration_deadline).toISOString() : null,
-      max_attendees: formData.max_attendees ? parseInt(formData.max_attendees, 10) : null,
-      max_group_size: formData.max_group_size ? parseInt(formData.max_group_size, 10) : null,
+      start_date: safeDate(formData.start_date),
+      end_date: safeDate(formData.end_date),
+      registration_deadline: safeDate(formData.registration_deadline),
+      max_attendees: safeParseInt(formData.max_attendees),
+      max_group_size: safeParseInt(formData.max_group_size),
       ticket_types: formData.ticket_types.map(t => ({
         ...t,
-        price: t.price ? parseFloat(t.price) : 0,
-        quantity_available: t.quantity_available ? parseInt(t.quantity_available, 10) : null,
-        // early_bird_price is not in current schema, keeping it out based on current `formData`
+        price: safeParseFloat(t.price),
+        quantity_available: safeParseInt(t.quantity_available),
       })),
       custom_domain: formData.custom_domain || null // Include custom_domain in submission
     };
@@ -214,7 +249,14 @@ export default function EventForm({ event, clientId, onSuccess, onCancel }) { //
       onSuccess(); // Changed from onSave()
     } catch (error) {
       console.error("Failed to save event:", error);
-      alert(`Error: ${error.message}`); // Updated error message
+      // More detailed error message
+      let errorMessage = 'Failed to save event. Please check your information and try again.';
+      if (error.response?.status === 422) {
+        errorMessage = 'Please check that all required fields are filled correctly.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      alert(errorMessage);
     }
   };
 
