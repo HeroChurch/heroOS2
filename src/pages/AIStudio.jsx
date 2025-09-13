@@ -15,18 +15,30 @@ export default function AIStudioPage() {
         const loadData = async () => {
             setIsLoading(true);
             try {
-                const [agentsData, userData] = await Promise.all([
-                    Agent.list(),
-                    User.me()
-                ]);
-                setAgents(agentsData);
+                // Use demo data for AI Studio without authentication requirements
+                const demoAgents = [
+                    { id: 'agent1', name: 'Sermon Assistant', description: 'Helps create sermon outlines and content', category: 'content', enabled: true },
+                    { id: 'agent2', name: 'Visitor Follow-up', description: 'Creates personalized follow-up messages', category: 'communication', enabled: true },
+                    { id: 'agent3', name: 'Social Media Manager', description: 'Generates social media content', category: 'marketing', enabled: false },
+                    { id: 'agent4', name: 'Bible Study Creator', description: 'Develops Bible study materials', category: 'education', enabled: true },
+                    { id: 'agent5', name: 'Prayer Request Assistant', description: 'Organizes and responds to prayer requests', category: 'pastoral', enabled: false }
+                ];
+                setAgents(demoAgents);
 
-                if (userData && userData.client_id) {
-                    const clientData = await Client.get(userData.client_id);
-                    setClient(clientData);
-                }
+                const demoClient = {
+                    id: 'demo-client',
+                    name: 'Demo Church Community',
+                    ai_settings: {
+                        enabled_agents: ['agent1', 'agent2', 'agent4'],
+                        safety_filters: true,
+                        content_moderation: true
+                    }
+                };
+                setClient(demoClient);
             } catch (error) {
-                console.error("Failed to load AI Studio data:", error);
+                console.error("Error loading AI Studio data:", error);
+                setAgents([]);
+                setClient(null);
             } finally {
                 setIsLoading(false);
             }
