@@ -214,7 +214,8 @@ const createNewFlow = (clientId) => {
 };
 
 export default function FlowBuilder() {
-    const { id: flowId } = useParams();
+    const params = useParams();
+    const flowId = params.id || params.flowId || params.slug;
     const isNew = flowId === 'new';
     const navigate = useNavigate();
 
@@ -239,49 +240,58 @@ export default function FlowBuilder() {
     }, []);
 
     useEffect(() => {
-        const initializeBuilder = async () => {
-            if (isNew) {
-                if (user && user.client_id) {
-                    const newFlow = createNewFlow(user.client_id);
-                    setFlow(newFlow);
-                    setHistory([newFlow]);
-                    setHistoryIndex(0);
-                    setIsLoading(false);
-                }
-            } else if (flowId) {
-                setIsLoading(true);
-                try {
-                    // First check if this is a demo flow
-                    const demoFlow = demoFlows.find(flow => flow.id === flowId);
-                    let data;
-                    
-                    if (demoFlow) {
-                        // Use demo flow data
-                        data = demoFlow;
-                    } else {
-                        // Try to fetch from API
-                        data = await Flow.get(flowId);
-                    }
-                    
-                    // For now, we assume data structure is correct. Migration logic can be added here.
-                    setFlow(data);
-                    setHistory([data]);
-                    setHistoryIndex(0);
-                    if (data.steps && data.steps.length > 0) {
-                        setSelectedStepId(data.steps[0].id);
-                    }
-                } catch (error) {
-                    toast.error('Failed to load flow.');
-                    navigate(createPageUrl('Flows'));
-                } finally {
-                    setIsLoading(false);
-                }
-            }
-        };
+        console.log('FlowBuilder effect running with flowId:', flowId, 'isNew:', isNew, 'user:', user);
         
-        if (user || !isNew) {
-             initializeBuilder();
+        if (!flowId) {
+            toast.error('Invalid flow ID');
+            setIsLoading(false);
+            navigate(createPageUrl('Flows'));
+            return;
         }
+
+        if (isNew) {
+            if (user && user.client_id) {
+                const newFlow = createNewFlow(user.client_id);
+                setFlow(newFlow);
+                setHistory([newFlow]);
+                setHistoryIndex(0);
+                setIsLoading(false);
+            }
+            return;
+        }
+
+        // Try demo data first for faster loading
+        const demoFlow = demoFlows.find(flow => flow.id === flowId);
+        if (demoFlow) {
+            console.log('Loading demo flow:', demoFlow.name);
+            setFlow(demoFlow);
+            setHistory([demoFlow]);
+            setHistoryIndex(0);
+            if (demoFlow.steps && demoFlow.steps.length > 0) {
+                setSelectedStepId(demoFlow.steps[0].id);
+            }
+            setIsLoading(false);
+            return;
+        }
+
+        // Fallback to API if no demo flow found
+        (async () => {
+            try {
+                setIsLoading(true);
+                const data = await Flow.get(flowId);
+                setFlow(data);
+                setHistory([data]);
+                setHistoryIndex(0);
+                if (data.steps && data.steps.length > 0) {
+                    setSelectedStepId(data.steps[0].id);
+                }
+            } catch (error) {
+                toast.error('Failed to load flow.');
+                navigate(createPageUrl('Flows'));
+            } finally {
+                setIsLoading(false);
+            }
+        })();
        
     }, [flowId, isNew, navigate, user]);
 

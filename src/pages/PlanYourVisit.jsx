@@ -1092,6 +1092,8 @@ const QRCodeCreationModal = ({ isOpen, onClose, onCreateQR, flows = [] }) => {
 const QRCodeManagement = ({ qrCodes, onCreateQR, flows = [] }) => {
   const [showCreationModal, setShowCreationModal] = useState(false);
   const [analyticsQR, setAnalyticsQR] = useState(null);
+  const [editingQR, setEditingQR] = useState(null);
+  const [showQREdit, setShowQREdit] = useState(false);
 
   const handleCreateQR = (qrData) => {
     const newQR = {
@@ -1144,7 +1146,7 @@ const QRCodeManagement = ({ qrCodes, onCreateQR, flows = [] }) => {
           <QRCodeCard 
             key={qr.id} 
             qr={qr}
-            onEdit={() => console.log('Edit QR:', qr.id)}
+            onEdit={() => { setEditingQR(qr); setShowQREdit(true); }}
             onDownload={() => handleDownloadQR(qr)}
             onViewAnalytics={() => setAnalyticsQR(qr)}
           />
@@ -1164,6 +1166,29 @@ const QRCodeManagement = ({ qrCodes, onCreateQR, flows = [] }) => {
         onClose={() => setAnalyticsQR(null)}
         qrCode={analyticsQR}
       />
+      
+      {/* QR Edit Modal */}
+      {editingQR && (
+        <Dialog open={showQREdit} onOpenChange={setShowQREdit}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle>Edit QR Code: {editingQR.name}</DialogTitle>
+            </DialogHeader>
+            <QRCodeGenerator 
+              url={editingQR.url}
+              initialSettings={editingQR.style}
+              pageId={editingQR.id}
+              onSaveSettings={(settings) => {
+                // Update the QR code with new settings
+                const updatedQR = { ...editingQR, style: settings };
+                onCreateQR(updatedQR); // This will update existing QR
+                setShowQREdit(false);
+                toast.success('QR Code updated successfully!');
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 };
