@@ -2525,8 +2525,8 @@ const LinkManagement = ({ onCreateLink }) => {
         <TabsContent value="chatbot" className="space-y-6">
           <div className="flex justify-between items-center">
             <div>
-              <h4 className="text-md font-semibold">Visitor Chatbot Integration</h4>
-              <p className="text-sm text-slate-600">Connect your Plan Your Visit chatbot to bio link pages for visitor assistance</p>
+              <h4 className="text-md font-semibold">Church Chatbot for Third Party Users</h4>
+              <p className="text-sm text-slate-600">Configure your church's AI chatbot for website visitors, bio links, and connection buttons</p>
             </div>
             <Switch checked={demoLinktreeFeatures.chatbotIntegration.enabled} />
           </div>
@@ -2538,6 +2538,7 @@ const LinkManagement = ({ onCreateLink }) => {
                   <div>
                     <Label>Chatbot Name</Label>
                     <Input value={demoLinktreeFeatures.chatbotIntegration.name} />
+                    <p className="text-xs text-slate-500 mt-1">This name appears to website visitors</p>
                   </div>
                   <div>
                     <Label>Description</Label>
@@ -2545,10 +2546,26 @@ const LinkManagement = ({ onCreateLink }) => {
                       value={demoLinktreeFeatures.chatbotIntegration.description}
                       rows={3}
                     />
+                    <p className="text-xs text-slate-500 mt-1">Shown to visitors when they interact with your chatbot</p>
                   </div>
                   <div>
                     <Label>Button Text</Label>
                     <Input value={demoLinktreeFeatures.chatbotIntegration.buttonText} />
+                  </div>
+                  <div>
+                    <Label>Primary Agent</Label>
+                    <Select defaultValue="general_assistant">
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="general_assistant">General Church Assistant</SelectItem>
+                        <SelectItem value="visitor_follow_up">Visitor Follow-Up Specialist</SelectItem>
+                        <SelectItem value="pastoral_care_assistant">Pastoral Care Assistant</SelectItem>
+                        <SelectItem value="prayer_request_manager">Prayer Request Manager</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-slate-500 mt-1">The main AI agent that will respond to visitor questions</p>
                   </div>
                   <div className="flex gap-2">
                     <Button className="flex-1">
@@ -2557,12 +2574,12 @@ const LinkManagement = ({ onCreateLink }) => {
                     </Button>
                     <Button variant="outline">
                       <Eye className="w-4 h-4 mr-2" />
-                      Preview
+                      Test Chatbot
                     </Button>
                   </div>
                 </div>
                 <div className="bg-slate-50 rounded-lg p-4">
-                  <h5 className="font-semibold mb-3">Live Preview</h5>
+                  <h5 className="font-semibold mb-3">Visitor Experience Preview</h5>
                   <div className="bg-white rounded-lg border p-4 space-y-3">
                     <div className="flex items-center gap-3">
                       <ConversationAvatar 
@@ -2582,8 +2599,59 @@ const LinkManagement = ({ onCreateLink }) => {
                       <MessageSquare className="w-4 h-4 mr-2" />
                       {demoLinktreeFeatures.chatbotIntegration.buttonText}
                     </Button>
+                    <div className="text-xs text-slate-500 space-y-1">
+                      <p>• Powered by {client?.ai_settings?.enabled_agents?.length || 8} AI agents</p>
+                      <p>• Trained on your church's information</p>
+                      <p>• Available on bio links, connection widgets, and website embeds</p>
+                    </div>
                   </div>
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Deployment Options</CardTitle>
+              <CardDescription>How visitors will access your church chatbot</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid md:grid-cols-3 gap-4">
+                <Card className="border-dashed">
+                  <CardContent className="p-4 text-center">
+                    <Globe className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+                    <h6 className="font-semibold text-sm mb-1">Website Embed</h6>
+                    <p className="text-xs text-slate-600 mb-3">Add chatbot to any website page</p>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <Code className="w-3 h-3 mr-1" />
+                      Get Embed Code
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-dashed">
+                  <CardContent className="p-4 text-center">
+                    <Smartphone className="w-8 h-8 text-green-600 mx-auto mb-2" />
+                    <h6 className="font-semibold text-sm mb-1">Bio Link Pages</h6>
+                    <p className="text-xs text-slate-600 mb-3">Integrated into all bio links</p>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <LinkIcon className="w-3 h-3 mr-1" />
+                      Auto-enabled
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-dashed">
+                  <CardContent className="p-4 text-center">
+                    <MessageSquare className="w-8 h-8 text-purple-600 mx-auto mb-2" />
+                    <h6 className="font-semibold text-sm mb-1">Connection Button</h6>
+                    <p className="text-xs text-slate-600 mb-3">QR codes and widgets</p>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <QrCode className="w-3 h-3 mr-1" />
+                      Available
+                    </Button>
+                  </CardContent>
+                </Card>
               </div>
             </CardContent>
           </Card>
