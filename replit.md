@@ -33,11 +33,13 @@ A comprehensive React-based church management system built with Vite, featuring 
 
 ### AI Features Implementation
 - **✅ OpenAI Integration**: Implemented real Agent SDK with OpenAI GPT-5 model integration
-- **✅ AI Studio**: Added functional agent on/off toggle for church administrators with proper state management
+- **✅ AI Studio**: Enhanced to focus on "agents that power chatbots for website visitors" with third party user experience
 - **✅ AI Content Generator**: Enhanced with YouTube/Vimeo video URL processing and auto-transcription using Kevin's specialized sermon prompts
 - **✅ Bible Reading Plan Generator**: Fixed with proper OpenAI integration, improved JSON parsing, and passage schema normalization
-- **✅ UI Improvements**: Fixed agent title display bug and added proper close button to Bible plan dialog
-- **Technical details**: Uses agentSDK.invoke() with church-specific prompts, includes demo transcription capabilities for development/testing
+- **✅ Comprehensive AI Agent System**: Built 33+ specialized agents across 6 categories (Communication, Outreach, Content Creation, Operations, Spiritual Care, Administrative)
+- **✅ General Chatbot Component**: Created reusable GeneralChatbot for embedded/floating deployment across websites, bio links, and connection widgets
+- **✅ Dynamic Training Data Integration**: Implemented getChurchTrainingData() function with per-client customization and proper client_id propagation
+- **Technical details**: Uses agentSDK.invoke() with church-specific prompts, client_id scoping for training data, and comprehensive agent coverage for third party user interactions
 
 ### Website Embeds & Widgets Implementation  
 - **✅ Announcement Bar**: Fixed embed code generation with proper client ID validation and demo fallbacks
