@@ -2623,7 +2623,7 @@ export default function PlanYourVisit() {
   };
 
   const handleEditFlow = (flowId) => {
-    navigate(`/FlowBuilder?id=${flowId}`);
+    navigate(`/FlowBuilder/${flowId}`);
   };
 
   const handleCreateQR = () => {
