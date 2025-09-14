@@ -711,7 +711,7 @@ function PagesContent() {
                 
                 <Route path="/Flows" element={<Flows />} />
                 
-                <Route path="/FlowBuilder" element={<FlowBuilder />} />
+                <Route path="/FlowBuilder/:id" element={<FlowBuilder />} />
                 
                 <Route path="/PublicFlow" element={<PublicFlow />} />
                 
