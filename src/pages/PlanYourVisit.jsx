@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -2422,11 +2422,199 @@ const VideoManagement = ({ videos, onUploadVideo }) => {
   );
 };
 
+// System Settings Modal Component
+const SystemSettingsModal = ({ isOpen, onClose, systemData, onUpdateSettings }) => {
+  const [settings, setSettings] = useState({
+    autoPublish: true,
+    enableAnalytics: true,
+    defaultFlowMode: 'conversational',
+    requireApproval: false,
+    enableNotifications: true,
+    maxFileSize: 10,
+    allowGuestSubmissions: true,
+    retentionPeriod: 365,
+    ...systemData?.settings
+  });
+
+  const handleSettingChange = (key, value) => {
+    setSettings(prev => ({ ...prev, [key]: value }));
+  };
+
+  const handleSave = () => {
+    onUpdateSettings(settings);
+    onClose();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Settings className="w-5 h-5" />
+            Plan Your Visit System Settings
+          </DialogTitle>
+          <DialogDescription>
+            Configure global settings for your visitor experience system
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="space-y-6 py-4">
+          {/* General Settings */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">General Settings</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label>Auto-publish new flows</Label>
+                  <p className="text-sm text-slate-600">Automatically make new flows public when created</p>
+                </div>
+                <Switch 
+                  checked={settings.autoPublish}
+                  onCheckedChange={(value) => handleSettingChange('autoPublish', value)}
+                />
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label>Enable analytics tracking</Label>
+                  <p className="text-sm text-slate-600">Track visitor interactions and form submissions</p>
+                </div>
+                <Switch 
+                  checked={settings.enableAnalytics}
+                  onCheckedChange={(value) => handleSettingChange('enableAnalytics', value)}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label>Default flow mode</Label>
+                <Select 
+                  value={settings.defaultFlowMode} 
+                  onValueChange={(value) => handleSettingChange('defaultFlowMode', value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="conversational">Conversational</SelectItem>
+                    <SelectItem value="traditional">Traditional Form</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Content Moderation */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Content Moderation</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label>Require approval for submissions</Label>
+                  <p className="text-sm text-slate-600">Manual review before processing visitor forms</p>
+                </div>
+                <Switch 
+                  checked={settings.requireApproval}
+                  onCheckedChange={(value) => handleSettingChange('requireApproval', value)}
+                />
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label>Allow guest submissions</Label>
+                  <p className="text-sm text-slate-600">Accept forms without user registration</p>
+                </div>
+                <Switch 
+                  checked={settings.allowGuestSubmissions}
+                  onCheckedChange={(value) => handleSettingChange('allowGuestSubmissions', value)}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label>Max file upload size (MB)</Label>
+                <Input 
+                  type="number" 
+                  value={settings.maxFileSize}
+                  onChange={(e) => handleSettingChange('maxFileSize', parseInt(e.target.value))}
+                  min="1" 
+                  max="50"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Notifications */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Notifications</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label>Enable email notifications</Label>
+                  <p className="text-sm text-slate-600">Get notified of new submissions and activity</p>
+                </div>
+                <Switch 
+                  checked={settings.enableNotifications}
+                  onCheckedChange={(value) => handleSettingChange('enableNotifications', value)}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Data Management */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Data Management</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>Data retention period (days)</Label>
+                <p className="text-sm text-slate-600">How long to keep visitor data before automatic cleanup</p>
+                <Select 
+                  value={settings.retentionPeriod.toString()} 
+                  onValueChange={(value) => handleSettingChange('retentionPeriod', parseInt(value))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="30">30 days</SelectItem>
+                    <SelectItem value="90">90 days</SelectItem>
+                    <SelectItem value="180">6 months</SelectItem>
+                    <SelectItem value="365">1 year</SelectItem>
+                    <SelectItem value="730">2 years</SelectItem>
+                    <SelectItem value="-1">Never delete</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+        
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={handleSave}>
+            <Save className="w-4 h-4 mr-2" />
+            Save Settings
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 export default function PlanYourVisit() {
   const [systemData, setSystemData] = useState(demoSystemData);
   const [activeTab, setActiveTab] = useState('overview');
   const [isLoading, setIsLoading] = useState(false);
   const [qrDialog, setQrDialog] = useState({ open: false, data: null });
+  const [showSystemSettings, setShowSystemSettings] = useState(false);
   const navigate = useNavigate();
 
   const handleCreateFlow = () => {
@@ -2490,7 +2678,7 @@ export default function PlanYourVisit() {
               View Public Page
             </Link>
           </Button>
-          <Button>
+          <Button onClick={() => setShowSystemSettings(true)}>
             <Settings className="w-4 h-4 mr-2" />
             System Settings
           </Button>
@@ -2688,6 +2876,20 @@ export default function PlanYourVisit() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* System Settings Modal */}
+      <SystemSettingsModal 
+        isOpen={showSystemSettings}
+        onClose={() => setShowSystemSettings(false)}
+        systemData={systemData}
+        onUpdateSettings={(newSettings) => {
+          setSystemData(prev => ({
+            ...prev,
+            settings: { ...prev.settings, ...newSettings }
+          }));
+          toast.success('System settings updated successfully!');
+        }}
+      />
     </div>
   );
 }
