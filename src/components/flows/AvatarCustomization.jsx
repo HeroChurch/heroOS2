@@ -23,7 +23,6 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { UploadFile } from '@/api/integrations';
 
 // Preset avatar options with different professional styles
 const PRESET_AVATARS = {
@@ -215,11 +214,18 @@ const AvatarUploadSection = ({ selectedAvatar, onSelect, isUploading, setIsUploa
 
     setIsUploading(true);
     try {
-      const { file_url } = await UploadFile({ file });
+      // Convert file to data URL for client-side storage (demo functionality)
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      
       onSelect({ 
         type: 'custom', 
-        value: file_url,
-        customUrl: file_url 
+        value: dataUrl,
+        customUrl: dataUrl 
       });
       toast.success('Avatar uploaded successfully!');
     } catch (error) {
