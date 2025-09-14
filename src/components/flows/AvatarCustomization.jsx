@@ -30,56 +30,56 @@ const PRESET_AVATARS = {
     id: 'friendly-guide',
     name: 'Friendly Guide',
     category: 'General',
-    url: 'https://api.dicebear.com/7.x/personas/svg?seed=guide&backgroundColor=3B82F6&eyes=happy&mouth=smile&hair=shortHair&facialHair=none',
+    url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
     description: 'Warm and welcoming church greeter'
   },
   'pastor-guide': {
     id: 'pastor-guide', 
     name: 'Pastor Guide',
     category: 'Leadership',
-    url: 'https://api.dicebear.com/7.x/personas/svg?seed=pastor&backgroundColor=059669&eyes=happy&mouth=smile&hair=shortHair&facialHair=beard',
+    url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
     description: 'Professional pastoral presence'
   },
   'volunteer-coordinator': {
     id: 'volunteer-coordinator',
     name: 'Volunteer Coordinator',
     category: 'Ministry',
-    url: 'https://api.dicebear.com/7.x/personas/svg?seed=volunteer&backgroundColor=D97706&eyes=happy&mouth=smile&hair=mediumHair&facialHair=none',
+    url: 'https://images.unsplash.com/photo-1494790108755-2616b612b1c9?w=100&h=100&fit=crop&crop=face',
     description: 'Enthusiastic ministry coordinator'
   },
   'youth-leader': {
     id: 'youth-leader',
     name: 'Youth Leader',
     category: 'Ministry',
-    url: 'https://api.dicebear.com/7.x/personas/svg?seed=youth&backgroundColor=7C3AED&eyes=wink&mouth=smile&hair=shortHair&facialHair=none',
+    url: 'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=100&h=100&fit=crop&crop=face',
     description: 'Energetic youth ministry leader'
   },
   'family-minister': {
     id: 'family-minister',
     name: 'Family Minister',
     category: 'Ministry',
-    url: 'https://api.dicebear.com/7.x/personas/svg?seed=family&backgroundColor=16A34A&eyes=happy&mouth=smile&hair=longHair&facialHair=none',
+    url: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face',
     description: 'Caring family ministry coordinator'
   },
   'senior-pastor': {
     id: 'senior-pastor',
     name: 'Senior Pastor',
     category: 'Leadership',
-    url: 'https://api.dicebear.com/7.x/personas/svg?seed=senior&backgroundColor=1E40AF&eyes=happy&mouth=smile&hair=grayHair&facialHair=mustache',
+    url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&crop=face',
     description: 'Distinguished senior pastoral presence'
   },
   'welcome-team': {
     id: 'welcome-team',
     name: 'Welcome Team',
     category: 'General',
-    url: 'https://api.dicebear.com/7.x/personas/svg?seed=welcome&backgroundColor=EA580C&eyes=happy&mouth=smile&hair=shortHair&facialHair=none',
+    url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face',
     description: 'Friendly welcome team member'
   },
   'church-assistant': {
     id: 'church-assistant',
     name: 'Church Assistant',
     category: 'General',
-    url: 'https://api.dicebear.com/7.x/personas/svg?seed=assistant&backgroundColor=A21CAF&eyes=happy&mouth=smile&hair=mediumHair&facialHair=none',
+    url: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&h=100&fit=crop&crop=face',
     description: 'Professional church administrative assistant'
   }
 };
@@ -378,6 +378,8 @@ const AvatarStyleConfig = ({ avatarStyle = {}, onStyleChange }) => {
 
 // Main Avatar Customization Component
 const AvatarCustomization = ({ 
+  selectedAvatar,
+  onSelect,
   conversationSettings = {}, 
   onSettingsChange,
   compact = false 
@@ -385,29 +387,38 @@ const AvatarCustomization = ({
   const [isUploading, setIsUploading] = useState(false);
   const [previewMode, setPreviewMode] = useState('assistant');
   
-  const assistantAvatar = conversationSettings.assistantAvatar || { type: 'preset', value: 'friendly-guide' };
+  // Support both prop interfaces for compatibility
+  const currentAvatar = selectedAvatar || conversationSettings.assistantAvatar || { type: 'preset', value: 'friendly-guide' };
   const avatarStyle = conversationSettings.avatarStyle || {};
   const userAvatarStyle = conversationSettings.userAvatarStyle || {};
 
   const handleAvatarChange = (avatar) => {
-    onSettingsChange({
-      ...conversationSettings,
-      assistantAvatar: avatar
-    });
+    if (onSelect) {
+      onSelect(avatar);
+    } else if (onSettingsChange) {
+      onSettingsChange({
+        ...conversationSettings,
+        assistantAvatar: avatar
+      });
+    }
   };
 
   const handleStyleChange = (style) => {
-    onSettingsChange({
-      ...conversationSettings,
-      avatarStyle: style
-    });
+    if (onSettingsChange) {
+      onSettingsChange({
+        ...conversationSettings,
+        avatarStyle: style
+      });
+    }
   };
 
   const handleUserStyleChange = (style) => {
-    onSettingsChange({
-      ...conversationSettings,
-      userAvatarStyle: style
-    });
+    if (onSettingsChange) {
+      onSettingsChange({
+        ...conversationSettings,
+        userAvatarStyle: style
+      });
+    }
   };
 
   if (compact) {
@@ -418,7 +429,7 @@ const AvatarCustomization = ({
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <AvatarPreview 
-                  avatar={assistantAvatar}
+                  avatar={currentAvatar}
                   avatarStyle={avatarStyle}
                   name={conversationSettings.assistantName || 'Assistant'}
                   size={avatarStyle.size || 'medium'}
@@ -461,7 +472,7 @@ const AvatarCustomization = ({
           
           {previewMode === 'assistant' ? (
             <AvatarPreview 
-              avatar={assistantAvatar}
+              avatar={currentAvatar}
               avatarStyle={avatarStyle}
               name={conversationSettings.assistantName || 'Assistant'}
               size={avatarStyle.size || 'medium'}
@@ -492,14 +503,14 @@ const AvatarCustomization = ({
         
         <TabsContent value="presets" className="space-y-4">
           <PresetAvatarGallery
-            selectedAvatar={assistantAvatar}
+            selectedAvatar={currentAvatar}
             onSelect={handleAvatarChange}
           />
         </TabsContent>
         
         <TabsContent value="upload" className="space-y-4">
           <AvatarUploadSection
-            selectedAvatar={assistantAvatar}
+            selectedAvatar={currentAvatar}
             onSelect={handleAvatarChange}
             isUploading={isUploading}
             setIsUploading={setIsUploading}
