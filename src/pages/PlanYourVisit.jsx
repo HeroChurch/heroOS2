@@ -55,7 +55,8 @@ import {
   Code,
   Bot,
   User as UserIcon,
-  Sliders
+  Sliders,
+  Save
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createPageUrl } from '@/utils';
