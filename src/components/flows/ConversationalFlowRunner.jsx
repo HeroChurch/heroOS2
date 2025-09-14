@@ -118,7 +118,7 @@ const TypingIndicator = ({ branding }) => {
 };
 
 // Message bubble component
-const MessageBubble = ({ message, isUser, isTyping, branding, children }) => {
+const MessageBubble = ({ message, isUser, isTyping, branding, conversationSettings, children }) => {
   const brandingStyles = getBrandingStyles(branding || {});
   
   if (isTyping) {
@@ -132,9 +132,12 @@ const MessageBubble = ({ message, isUser, isTyping, branding, children }) => {
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} items-end space-x-2 mb-4 animate-fade-in-up`}>
       {!isUser && (
-        <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
-          <Bot className="w-4 h-4 text-white" />
-        </div>
+        <ConversationAvatar 
+          avatar={conversationSettings?.avatar}
+          avatarStyle={conversationSettings?.avatarStyle}
+          name="Assistant"
+          isUser={false}
+        />
       )}
       
       <div 
@@ -155,9 +158,12 @@ const MessageBubble = ({ message, isUser, isTyping, branding, children }) => {
       </div>
 
       {isUser && (
-        <div className="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center flex-shrink-0">
-          <User className="w-4 h-4 text-white" />
-        </div>
+        <ConversationAvatar 
+          avatar={null}
+          avatarStyle={conversationSettings?.avatarStyle}
+          name="User"
+          isUser={true}
+        />
       )}
     </div>
   );
@@ -436,7 +442,7 @@ const ConversationalFieldRenderer = ({ field, value, onChange, branding, onSubmi
 };
 
 // Main conversational flow runner component
-export default function ConversationalFlowRunner({ flow, client }) {
+export default function ConversationalFlowRunner({ flow, client, conversationSettings, isPreview = false }) {
   const [conversation, setConversation] = useState([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [formData, setFormData] = useState({});
@@ -664,10 +670,11 @@ export default function ConversationalFlowRunner({ flow, client }) {
             message={message.message}
             isUser={message.type === 'user'}
             branding={branding}
+            conversationSettings={conversationSettings}
           />
         ))}
 
-        {isTyping && <MessageBubble isTyping branding={branding} />}
+        {isTyping && <MessageBubble isTyping branding={branding} conversationSettings={conversationSettings} />}
 
         <div ref={messagesEndRef} />
       </div>
