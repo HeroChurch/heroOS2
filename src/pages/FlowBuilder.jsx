@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Flow, User } from '@/api/entities';
+import { demoFlows } from '@/data/demoFlows';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -250,7 +251,18 @@ export default function FlowBuilder() {
             } else if (flowId) {
                 setIsLoading(true);
                 try {
-                    const data = await Flow.get(flowId);
+                    // First check if this is a demo flow
+                    const demoFlow = demoFlows.find(flow => flow.id === flowId);
+                    let data;
+                    
+                    if (demoFlow) {
+                        // Use demo flow data
+                        data = demoFlow;
+                    } else {
+                        // Try to fetch from API
+                        data = await Flow.get(flowId);
+                    }
+                    
                     // For now, we assume data structure is correct. Migration logic can be added here.
                     setFlow(data);
                     setHistory([data]);
