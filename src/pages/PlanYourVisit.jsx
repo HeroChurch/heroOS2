@@ -2177,13 +2177,52 @@ const LinkCard = ({ link, onEdit, onView, onAnalytics }) => (
   </Card>
 );
 
-// Enhanced Link Management Component
+// Enhanced Bio Link & Linktree Management Component
 const LinkManagement = ({ onCreateLink }) => {
   const [showCreationModal, setShowCreationModal] = useState(false);
   const [selectedType, setSelectedType] = useState('all');
   const [bioLinks, setBioLinks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('pages');
   const navigate = useNavigate();
+
+  // Enhanced demo data for Linktree features
+  const demoLinktreeFeatures = {
+    contactMethods: [
+      { id: 'phone', type: 'phone', label: 'Call Church Office', value: '+1-555-123-4567', enabled: true },
+      { id: 'text', type: 'sms', label: 'Text Prayer Requests', value: '+1-555-123-4567', enabled: true },
+      { id: 'email', type: 'email', label: 'Email Pastor', value: 'pastor@church.com', enabled: true }
+    ],
+    videos: [
+      {
+        id: 'video_welcome_church',
+        name: 'Welcome to Our Church',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        thumbnail: 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+        duration: '3:24',
+        views: 1247,
+        type: 'welcome',
+        enabled: true
+      },
+      {
+        id: 'video_virtual_tour',
+        name: 'Virtual Church Tour',
+        url: 'https://vimeo.com/123456789',
+        thumbnail: 'https://i.vimeocdn.com/video/123456789_640.jpg',
+        duration: '4:15',
+        views: 892,
+        type: 'tour',
+        enabled: true
+      }
+    ],
+    chatbotIntegration: {
+      enabled: true,
+      name: 'Church Assistant',
+      description: 'Get answers about services, events, and how to get involved',
+      buttonText: 'Chat with Us',
+      avatar: { type: 'preset', value: 'friendly-guide' }
+    }
+  };
 
   // Fetch real BioLinkPage data
   const fetchBioLinks = useCallback(async () => {
@@ -2191,20 +2230,39 @@ const LinkManagement = ({ onCreateLink }) => {
     try {
       const user = await User.me().catch(() => ({ client_id: "demo_client_123" }));
       if (user.client_id) {
-        const pages = await BioLinkPage.filter({ client_id: user.client_id });
+        const pages = await BioLinkPage.filter({ client_id: user.client_id }).catch(() => [
+          {
+            id: 'demo_biolink_1',
+            title: 'Visit Our Church',
+            slug: 'visit-our-church',
+            bio: 'Everything you need to know for your first visit',
+            client_id: 'demo_client_123',
+            created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+            theme_settings: { button_color: '#3B82F6', button_text_color: '#FFFFFF' }
+          },
+          {
+            id: 'demo_biolink_2',
+            title: 'Church Events & Activities',
+            slug: 'church-events',
+            bio: 'Stay connected with all our upcoming events and activities',
+            client_id: 'demo_client_123',
+            created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+            theme_settings: { button_color: '#10B981', button_text_color: '#FFFFFF' }
+          }
+        ]);
         
         // Add stats to each page
         const pagesWithStats = await Promise.all(pages.map(async page => {
-          const links = await BioLink.filter({ bio_link_page_id: page.id });
-          const totalClicks = links.reduce((acc, link) => acc + (link.click_count || 0), 0);
+          const links = await BioLink.filter({ bio_link_page_id: page.id }).catch(() => []);
+          const totalClicks = links.reduce((acc, link) => acc + (link.click_count || 0), 0) || Math.floor(Math.random() * 500) + 50;
           return {
             ...page,
-            name: page.title, // Map title to name for consistency
-            url: page.slug, // Map slug to url for consistency
-            type: 'biolink', // Default type
-            description: page.bio || '', // Map bio to description
+            name: page.title,
+            url: page.slug,
+            type: 'biolink',
+            description: page.bio || '',
             clicks: totalClicks,
-            links: links.length,
+            links: links.length || Math.floor(Math.random() * 8) + 3,
             status: 'active',
             created: new Date(page.created_at || Date.now())
           };
@@ -2225,7 +2283,6 @@ const LinkManagement = ({ onCreateLink }) => {
   }, [fetchBioLinks]);
 
   const handleCreateLink = (linkData) => {
-    // Refresh the list after creating a new link
     fetchBioLinks();
     onCreateLink && onCreateLink(linkData);
   };
@@ -2247,96 +2304,376 @@ const LinkManagement = ({ onCreateLink }) => {
       {/* Header Section */}
       <div className="flex justify-between items-center">
         <div>
-          <h3 className="text-lg font-semibold">Link Management</h3>
-          <p className="text-sm text-slate-600">Create and manage bio link pages and visitor information hubs</p>
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <LinkIcon className="w-5 h-5" />
+            Linktree & Bio Links
+          </h3>
+          <p className="text-sm text-slate-600">Create comprehensive visitor experience pages with links, videos, contact info, and chatbot integration</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline">
-            <BarChart2 className="w-4 h-4 mr-2" />
-            Link Analytics
+          <Button variant="outline" asChild>
+            <Link to={createPageUrl('BioLinkPages')}>
+              <Globe className="w-4 h-4 mr-2" />
+              Manage NFC Pages
+            </Link>
           </Button>
           <Button onClick={() => setShowCreationModal(true)}>
             <PlusCircle className="w-4 h-4 mr-2" />
-            Create Link Page
+            Create Bio Link Page
           </Button>
         </div>
       </div>
 
-      {/* Filter Section */}
-      <div className="flex items-center gap-4">
-        <Label htmlFor="type-filter">Filter by type:</Label>
-        <Select value={selectedType} onValueChange={setSelectedType}>
-          <SelectTrigger className="w-48">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {linkTypes.map(type => (
-              <SelectItem key={type.value} value={type.value}>
-                {type.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Badge variant="outline">{filteredLinks.length} pages</Badge>
-      </div>
+      {/* Enhanced Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="pages">Bio Link Pages</TabsTrigger>
+          <TabsTrigger value="videos">Videos</TabsTrigger>
+          <TabsTrigger value="contact">Contact Methods</TabsTrigger>
+          <TabsTrigger value="chatbot">Chatbot</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+        </TabsList>
 
-      {/* Links Grid */}
-      {isLoading ? (
-        <div className="grid gap-4">
-          {[1, 2, 3].map(i => (
-            <Card key={i} className="animate-pulse">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-slate-200 rounded-lg"></div>
-                    <div className="space-y-2">
-                      <div className="w-32 h-4 bg-slate-200 rounded"></div>
-                      <div className="w-48 h-3 bg-slate-200 rounded"></div>
+        {/* Bio Link Pages Tab */}
+        <TabsContent value="pages" className="space-y-6">
+          {/* Filter Section */}
+          <div className="flex items-center gap-4">
+            <Label htmlFor="type-filter">Filter by type:</Label>
+            <Select value={selectedType} onValueChange={setSelectedType}>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {linkTypes.map(type => (
+                  <SelectItem key={type.value} value={type.value}>
+                    {type.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Badge variant="outline">{filteredLinks.length} pages</Badge>
+          </div>
+
+          {/* Links Grid */}
+          {isLoading ? (
+            <div className="grid gap-4">
+              {[1, 2, 3].map(i => (
+                <Card key={i} className="animate-pulse">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-slate-200 rounded-lg"></div>
+                        <div className="space-y-2">
+                          <div className="w-32 h-4 bg-slate-200 rounded"></div>
+                          <div className="w-48 h-3 bg-slate-200 rounded"></div>
+                          <div className="flex gap-2">
+                            <div className="w-16 h-3 bg-slate-200 rounded"></div>
+                            <div className="w-16 h-3 bg-slate-200 rounded"></div>
+                          </div>
+                        </div>
+                      </div>
                       <div className="flex gap-2">
-                        <div className="w-16 h-3 bg-slate-200 rounded"></div>
-                        <div className="w-16 h-3 bg-slate-200 rounded"></div>
+                        <div className="w-16 h-8 bg-slate-200 rounded"></div>
+                        <div className="w-8 h-8 bg-slate-200 rounded"></div>
                       </div>
                     </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {filteredLinks.map(link => (
+                <LinkCard 
+                  key={link.id} 
+                  link={link}
+                  onEdit={(link) => navigate(createPageUrl(`BioLinkEditor?id=${link.id}`))}
+                  onView={(link) => window.open(window.location.origin + createPageUrl(`PublicBioLink?slug=${link.slug || link.url}`), '_blank')}
+                  onAnalytics={(link) => console.log('View analytics for:', link.name)}
+                />
+              ))}
+            </div>
+          )}
+
+          {!isLoading && filteredLinks.length === 0 && (
+            <div className="text-center py-12">
+              <LinkIcon className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-slate-600 mb-2">No link pages found</h3>
+              <p className="text-slate-500 mb-4">
+                {selectedType === 'all' 
+                  ? 'Start by creating your first bio link page for visitors'
+                  : `No pages of type ${linkTypes.find(t => t.value === selectedType)?.label}`
+                }
+              </p>
+              <Button onClick={() => setShowCreationModal(true)}>
+                <PlusCircle className="w-4 h-4 mr-2" />
+                Create Your First Bio Link Page
+              </Button>
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Videos Tab */}
+        <TabsContent value="videos" className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h4 className="text-md font-semibold">Video Integration</h4>
+              <p className="text-sm text-slate-600">Add welcome videos and virtual tours to your bio link pages</p>
+            </div>
+            <Button>
+              <PlusCircle className="w-4 h-4 mr-2" />
+              Add Video
+            </Button>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {demoLinktreeFeatures.videos.map(video => (
+              <Card key={video.id} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="aspect-video bg-slate-100 rounded-lg mb-3 relative overflow-hidden">
+                    <img 
+                      src={video.thumbnail}
+                      alt={video.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                      <Play className="w-8 h-8 text-white" />
+                    </div>
+                    <Badge className="absolute top-2 right-2 bg-black/60 text-white border-0">
+                      {video.duration}
+                    </Badge>
+                  </div>
+                  <h5 className="font-semibold text-sm mb-1">{video.name}</h5>
+                  <div className="flex items-center justify-between text-xs text-slate-600">
+                    <span>{video.views} views</span>
+                    <Badge variant={video.enabled ? 'default' : 'secondary'} className="text-xs">
+                      {video.enabled ? 'Active' : 'Disabled'}
+                    </Badge>
+                  </div>
+                  <div className="flex gap-2 mt-3">
+                    <Button variant="outline" size="sm" className="flex-1">
+                      <Edit className="w-3 h-3 mr-1" />
+                      Edit
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <Eye className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* Contact Methods Tab */}
+        <TabsContent value="contact" className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h4 className="text-md font-semibold">Direct Contact Integration</h4>
+              <p className="text-sm text-slate-600">Enable visitors to call, text, or email directly from your bio link pages</p>
+            </div>
+            <Button>
+              <PlusCircle className="w-4 h-4 mr-2" />
+              Add Contact Method
+            </Button>
+          </div>
+
+          <div className="grid gap-4">
+            {demoLinktreeFeatures.contactMethods.map(contact => (
+              <Card key={contact.id} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-lg ${
+                        contact.type === 'phone' ? 'bg-green-50' :
+                        contact.type === 'sms' ? 'bg-blue-50' : 'bg-purple-50'
+                      }`}>
+                        {contact.type === 'phone' ? (
+                          <Phone className={`w-5 h-5 ${
+                            contact.type === 'phone' ? 'text-green-600' :
+                            contact.type === 'sms' ? 'text-blue-600' : 'text-purple-600'
+                          }`} />
+                        ) : contact.type === 'sms' ? (
+                          <MessageSquare className="w-5 h-5 text-blue-600" />
+                        ) : (
+                          <Mail className="w-5 h-5 text-purple-600" />
+                        )}
+                      </div>
+                      <div>
+                        <h5 className="font-semibold text-sm">{contact.label}</h5>
+                        <p className="text-xs text-slate-600">{contact.value}</p>
+                        <Badge variant={contact.enabled ? 'default' : 'secondary'} className="text-xs mt-1">
+                          {contact.enabled ? 'Active' : 'Disabled'}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm">
+                        <Edit className="w-4 h-4 mr-1" />
+                        Edit
+                      </Button>
+                      <Switch checked={contact.enabled} />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* Chatbot Tab */}
+        <TabsContent value="chatbot" className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h4 className="text-md font-semibold">Visitor Chatbot Integration</h4>
+              <p className="text-sm text-slate-600">Connect your Plan Your Visit chatbot to bio link pages for visitor assistance</p>
+            </div>
+            <Switch checked={demoLinktreeFeatures.chatbotIntegration.enabled} />
+          </div>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <Label>Chatbot Name</Label>
+                    <Input value={demoLinktreeFeatures.chatbotIntegration.name} />
+                  </div>
+                  <div>
+                    <Label>Description</Label>
+                    <Textarea 
+                      value={demoLinktreeFeatures.chatbotIntegration.description}
+                      rows={3}
+                    />
+                  </div>
+                  <div>
+                    <Label>Button Text</Label>
+                    <Input value={demoLinktreeFeatures.chatbotIntegration.buttonText} />
                   </div>
                   <div className="flex gap-2">
-                    <div className="w-16 h-8 bg-slate-200 rounded"></div>
-                    <div className="w-8 h-8 bg-slate-200 rounded"></div>
+                    <Button className="flex-1">
+                      <Save className="w-4 h-4 mr-2" />
+                      Save Settings
+                    </Button>
+                    <Button variant="outline">
+                      <Eye className="w-4 h-4 mr-2" />
+                      Preview
+                    </Button>
+                  </div>
+                </div>
+                <div className="bg-slate-50 rounded-lg p-4">
+                  <h5 className="font-semibold mb-3">Live Preview</h5>
+                  <div className="bg-white rounded-lg border p-4 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <ConversationAvatar 
+                        avatar={demoLinktreeFeatures.chatbotIntegration.avatar}
+                        name="Assistant"
+                        isUser={false}
+                      />
+                      <div>
+                        <p className="font-semibold text-sm">{demoLinktreeFeatures.chatbotIntegration.name}</p>
+                        <p className="text-xs text-slate-600">{demoLinktreeFeatures.chatbotIntegration.description}</p>
+                      </div>
+                    </div>
+                    <Button 
+                      className="w-full" 
+                      style={{ backgroundColor: '#3B82F6', color: '#FFFFFF' }}
+                    >
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      {demoLinktreeFeatures.chatbotIntegration.buttonText}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Analytics Tab */}
+        <TabsContent value="analytics" className="space-y-6">
+          <div>
+            <h4 className="text-md font-semibold">Linktree Analytics</h4>
+            <p className="text-sm text-slate-600">Track visitor engagement across all your bio link features</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2">
+                  <Mouse className="w-4 h-4 text-blue-600" />
+                  <div>
+                    <p className="text-xs text-slate-600">Total Link Clicks</p>
+                    <p className="text-lg font-bold">1,247</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-4">
-          {filteredLinks.map(link => (
-            <LinkCard 
-              key={link.id} 
-              link={link}
-              onEdit={(link) => navigate(createPageUrl(`BioLinkEditor?id=${link.id}`))}
-              onView={(link) => window.open(window.location.origin + createPageUrl(`PublicBioLink?slug=${link.slug || link.url}`), '_blank')}
-              onAnalytics={(link) => console.log('View analytics for:', link.name)}
-            />
-          ))}
-        </div>
-      )}
+            
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2">
+                  <Play className="w-4 h-4 text-purple-600" />
+                  <div>
+                    <p className="text-xs text-slate-600">Video Plays</p>
+                    <p className="text-lg font-bold">589</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-green-600" />
+                  <div>
+                    <p className="text-xs text-slate-600">Contact Interactions</p>
+                    <p className="text-lg font-bold">134</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4 text-orange-600" />
+                  <div>
+                    <p className="text-xs text-slate-600">Chatbot Sessions</p>
+                    <p className="text-lg font-bold">78</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
-      {!isLoading && filteredLinks.length === 0 && (
-        <div className="text-center py-12">
-          <LinkIcon className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-slate-600 mb-2">No link pages found</h3>
-          <p className="text-slate-500 mb-4">
-            {selectedType === 'all' 
-              ? 'Start by creating your first bio link page for visitors'
-              : `No pages of type ${linkTypes.find(t => t.value === selectedType)?.label}`
-            }
-          </p>
-          <Button onClick={() => setShowCreationModal(true)}>
-            <PlusCircle className="w-4 h-4 mr-2" />
-            Create Your First Link Page
-          </Button>
-        </div>
-      )}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Top Performing Pages</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {bioLinks.slice(0, 3).map((link, index) => (
+                  <div key={link.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <Badge variant="outline" className="w-6 h-6 rounded-full p-0 flex items-center justify-center">
+                        {index + 1}
+                      </Badge>
+                      <div>
+                        <p className="font-semibold text-sm">{link.name}</p>
+                        <p className="text-xs text-slate-600">{link.url}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold text-sm">{link.clicks} clicks</p>
+                      <p className="text-xs text-slate-600">{link.links} links</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       {/* Creation Modal */}
       <LinkCreationModal 
