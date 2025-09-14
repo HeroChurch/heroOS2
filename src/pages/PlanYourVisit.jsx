@@ -146,6 +146,22 @@ const demoSystemData = {
       links: 8
     }
   ],
+  chatbot: {
+    avatar: {
+      type: 'preset',
+      value: 'friendly-guide'
+    },
+    messagingTone: {
+      id: 'friendly',
+      name: 'Friendly',
+      description: 'Warm and welcoming, like a church greeter'
+    },
+    customMessages: {
+      greeting: "Hi there! I'm so excited to help you plan your visit to our church family.",
+      continuePrompt: "I'd love to learn more about you!",
+      completion: "Thank you! We can't wait to welcome you with open arms."
+    }
+  },
   analytics: {
     totalVisitorInteractions: 1247,
     conversionRate: 23.5,
@@ -2727,11 +2743,12 @@ export default function PlanYourVisit() {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-6">
+        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-7">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="flows">Flows</TabsTrigger>
           <TabsTrigger value="qrcodes">QR Codes</TabsTrigger>
           <TabsTrigger value="videos">Videos</TabsTrigger>
+          <TabsTrigger value="chatbot">Chatbot</TabsTrigger>
           <TabsTrigger value="widgets">Widgets</TabsTrigger>
           <TabsTrigger value="links">Links</TabsTrigger>
         </TabsList>
@@ -2841,6 +2858,122 @@ export default function PlanYourVisit() {
             videos={systemData.videos}
             onUploadVideo={handleUploadVideo}
           />
+        </TabsContent>
+
+        {/* Chatbot Tab */}
+        <TabsContent value="chatbot" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bot className="w-5 h-5" />
+                Plan Your Visit Chatbot Customization
+              </CardTitle>
+              <CardDescription>
+                Customize the avatar and messaging for your Plan Your Visit chatbot experience
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Avatar Customization Section */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <UserIcon className="w-5 h-5" />
+                  Chatbot Avatar & Logo
+                </h3>
+                <AvatarCustomization 
+                  selectedAvatar={systemData.chatbot?.avatar}
+                  onSelect={(avatar) => {
+                    setSystemData(prev => ({
+                      ...prev,
+                      chatbot: {
+                        ...(prev.chatbot || {}),
+                        avatar: avatar
+                      }
+                    }));
+                    toast.success('Chatbot avatar updated!');
+                  }}
+                />
+              </div>
+
+              <Separator />
+
+              {/* Messaging Customization Section */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5" />
+                  Messaging & Tone
+                </h3>
+                <MessagingCustomization 
+                  selectedTone={systemData.chatbot?.messagingTone}
+                  customMessages={systemData.chatbot?.customMessages}
+                  onToneSelect={(tone) => {
+                    setSystemData(prev => ({
+                      ...prev,
+                      chatbot: {
+                        ...(prev.chatbot || {}),
+                        messagingTone: tone
+                      }
+                    }));
+                    toast.success('Chatbot messaging tone updated!');
+                  }}
+                  onCustomMessageUpdate={(messages) => {
+                    setSystemData(prev => ({
+                      ...prev,
+                      chatbot: {
+                        ...(prev.chatbot || {}),
+                        customMessages: messages
+                      }
+                    }));
+                    toast.success('Custom messages updated!');
+                  }}
+                />
+              </div>
+
+              <Separator />
+
+              {/* Live Preview Section */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Eye className="w-5 h-5" />
+                  Live Preview
+                </h3>
+                <Card className="bg-slate-50">
+                  <CardContent className="p-4">
+                    <div className="max-w-md mx-auto">
+                      <ConversationalFlowRunner 
+                        flow={{
+                          id: 'chatbot-preview',
+                          name: 'Plan Your Visit - Preview',
+                          steps: [
+                            {
+                              id: 'preview_step',
+                              label: 'Welcome Message',
+                              message: systemData.chatbot?.customMessages?.greeting || 
+                                      systemData.chatbot?.messagingTone?.examples?.greeting ||
+                                      "Hi there! I'm excited to help you plan your visit to our church family.",
+                              fields: [
+                                {
+                                  id: 'preview_name',
+                                  label: 'What\'s your name?',
+                                  inputType: 'text',
+                                  required: false,
+                                  placeholder: 'Enter your name'
+                                }
+                              ]
+                            }
+                          ]
+                        }}
+                        conversationSettings={{
+                          avatar: systemData.chatbot?.avatar,
+                          messagingTone: systemData.chatbot?.messagingTone
+                        }}
+                        isPreview={true}
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Widgets Tab */}
