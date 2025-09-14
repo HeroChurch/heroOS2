@@ -360,7 +360,7 @@ export default function FlowBuilder() {
     // This is a simplified builder for forms, matching the new model.
     // A node-based canvas would replace the main content area for 'flow' type.
     return (
-        <div className="flows-builder-root flex flex-col h-screen bg-slate-100 relative overflow-hidden">
+        <div className="flows-builder-root flex flex-col h-screen bg-slate-100 relative">
             <header className="bg-white border-b p-3 flex items-center justify-between gap-4 flex-shrink-0">
                  <div className="flex items-center gap-2">
                     <Button variant="ghost" size="icon" asChild>
@@ -386,9 +386,9 @@ export default function FlowBuilder() {
                     </Button>
                  </div>
             </header>
-            <div className="flex-grow flex">
-                <main className="flex-grow p-8 overflow-auto bg-slate-50">
-                    <div className="max-w-4xl mx-auto">
+            <div className="flex-grow flex min-h-0">
+                <main className={`${selectedStep ? 'flex-1' : 'flex-grow'} p-8 overflow-y-auto bg-slate-50 h-full`}>
+                    <div className="max-w-4xl mx-auto min-h-full">
                         <div className="mb-6 flex justify-between items-center">
                             <div>
                                 <h2 className="text-2xl font-bold text-slate-900">{flow.name}</h2>
@@ -409,19 +409,21 @@ export default function FlowBuilder() {
                                 Add Step
                             </Button>
                         </div>
-                        <StepDragList 
-                            steps={flow.steps}
-                            onStepsReorder={(newSteps) => updateFlow({ ...flow, steps: newSteps })}
-                            onStepSelect={setSelectedStepId}
-                            onStepRemove={(stepId) => {
-                                const newSteps = flow.steps.filter(s => s.id !== stepId);
-                                updateFlow({ ...flow, steps: newSteps });
-                                if (selectedStepId === stepId) {
-                                    setSelectedStepId(null);
-                                }
-                            }}
-                            selectedStepId={selectedStepId}
-                        />
+                        <div className="pb-8">
+                            <StepDragList 
+                                steps={flow.steps}
+                                onStepsReorder={(newSteps) => updateFlow({ ...flow, steps: newSteps })}
+                                onStepSelect={setSelectedStepId}
+                                onStepRemove={(stepId) => {
+                                    const newSteps = flow.steps.filter(s => s.id !== stepId);
+                                    updateFlow({ ...flow, steps: newSteps });
+                                    if (selectedStepId === stepId) {
+                                        setSelectedStepId(null);
+                                    }
+                                }}
+                                selectedStepId={selectedStepId}
+                            />
+                        </div>
                     </div>
                 </main>
                 {selectedStep && (
